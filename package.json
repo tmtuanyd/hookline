@@ -1,0 +1,38 @@
+{
+  "name": "hookline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Webhook delivery service with a live dashboard: signs, delivers, retries and shows exactly what happened.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {},
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "standardwebhooks": "^1.4.2",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "@scarf/scarf": false,
+    "@embedded-postgres/darwin-arm64": true,
+    "@embedded-postgres/linux-x64": true,
+    "@embedded-postgres/linux-arm64": true,
+    "@embedded-postgres/darwin-x64": true
+  }
+}
