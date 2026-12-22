@@ -10,10 +10,11 @@ import {
   type SpanKind,
   type Tracer,
 } from '@opentelemetry/api';
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
+import { W3CTraceContextPropagator } from '@opentelemetry/core';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { resourceFromAttributes } from '@opentelemetry/resources';
-import { BatchSpanProcessor, type SpanProcessor } from '@opentelemetry/sdk-trace-base';
-import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
+import { BatchSpanProcessor, TracerProvider, type SpanProcessor } from '@opentelemetry/sdk-trace';
 import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
 
 /**
@@ -23,14 +24,16 @@ import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
 export function startTelemetry(options: { service: string; exportSpans: boolean; processors?: SpanProcessor[] }): {
   stop: () => Promise<void>;
 } {
-  const provider = new NodeTracerProvider({
+  const provider = new TracerProvider({
     resource: resourceFromAttributes({ [ATTR_SERVICE_NAME]: options.service }),
     spanProcessors: [
-      ...(options.exportSpans ? [new BatchSpanProcessor(new OTLPTraceExporter())] : []),
+      ...(options.exportSpans ? [new BatchSpanProcessor({ exporter: new OTLPTraceExporter() })] : []),
       ...(options.processors ?? []),
     ],
   });
-  provider.register();
+  context.setGlobalContextManager(new AsyncLocalStorageContextManager());
+  propagation.setGlobalPropagator(new W3CTraceContextPropagator());
+  trace.setGlobalTracerProvider(provider);
   return { stop: () => provider.shutdown() };
 }
 

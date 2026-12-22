@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/core" },
+    { "path": "packages/sdk" },
+    { "path": "packages/platform" },
+    { "path": "apps/api" },
+    { "path": "apps/worker" }
+  ]
+}
