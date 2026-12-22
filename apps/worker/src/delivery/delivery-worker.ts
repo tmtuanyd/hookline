@@ -32,6 +32,7 @@ export class DeliveryWorker implements OnApplicationBootstrap, BeforeApplication
   readonly #live: LivePublisher;
   #loop: Promise<void> = Promise.resolve();
   #isStopping = false;
+  #hasGivenUp = false;
 
   constructor(
     private readonly pool: Pool,
@@ -74,6 +75,7 @@ export class DeliveryWorker implements OnApplicationBootstrap, BeforeApplication
     });
     await Promise.race([Promise.allSettled(this.#running), graceIsOver]);
     clearTimeout(timer);
+    this.#hasGivenUp = true;
     await this.#live.flush();
     await this.client.close();
     this.logger.info({ workerId: this.id, abandoned: this.inFlight }, 'worker stopped');
@@ -142,6 +144,9 @@ export class DeliveryWorker implements OnApplicationBootstrap, BeforeApplication
         secrets: openSecrets(this.secrets, job.endpointId, job.sealedSecrets),
       });
       const response = await this.#send(job, url, requestHeaders);
+      // Closing the client broke this request off. The receiver may still have accepted it,
+      // so do not store a failure; the lease records the attempt as lost.
+      if (this.#hasGivenUp) return;
       const { result, ...log } = response;
       const completion = await completeAttempt(this.pool, job, result, { ...log, requestUrl: url, requestHeaders });
 
