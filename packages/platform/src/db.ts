@@ -32,8 +32,8 @@ export async function inTransaction<Result>(
     await client.query('commit');
     return result;
   } catch (error) {
-    await client.query('rollback').catch((rollbackError: Error) => {
-      broken = rollbackError;
+    await client.query('rollback').catch((rollbackError: unknown) => {
+      broken = rollbackError instanceof Error ? rollbackError : new Error('Rollback failed');
     });
     throw error;
   } finally {
@@ -71,7 +71,9 @@ export async function migrate(pool: Pool): Promise<string[]> {
     const applied = new Set(
       (await rows<{ name: string }>(client, 'select name from schema_migrations')).map((row) => row.name),
     );
-    const pending = (await readdir(MIGRATIONS)).filter((name) => name.endsWith('.sql') && !applied.has(name)).sort();
+    const pending = (await readdir(MIGRATIONS))
+      .filter((name) => name.endsWith('.sql') && !applied.has(name))
+      .sort();
     for (const name of pending) {
       const sql = await readFile(new URL(name, MIGRATIONS), 'utf8');
       try {

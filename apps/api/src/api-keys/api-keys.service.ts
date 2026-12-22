@@ -32,7 +32,10 @@ export class ApiKeysService {
       );
       const limit = PLAN_LIMITS[scope.plan].maxApiKeys;
       if ((used?.count ?? 0) >= limit) {
-        throw new ApiException('limit_reached', `This workspace can have ${limit} API keys. Revoke one first`);
+        throw new ApiException(
+          'limit_reached',
+          `This workspace can have ${limit} API keys. Revoke one first`,
+        );
       }
       const key = newToken('hk_');
       const created = await firstRow<ApiKeyRow>(

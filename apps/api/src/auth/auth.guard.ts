@@ -45,13 +45,18 @@ export class AuthGuard implements CanActivate {
             'select id, plan from workspaces where session_hash = $1 and (expires_at is null or expires_at > now())',
             [hashToken(token)],
           );
-    if (workspace === null) throw new ApiException('unauthenticated', 'This workspace does not exist or has expired. Open a new one');
+    if (workspace === null)
+      throw new ApiException(
+        'unauthenticated',
+        'This workspace does not exist or has expired. Open a new one',
+      );
     return { kind: 'session', scope: { workspaceId: workspace.id, plan: workspace.plan } };
   }
 
   async #fromApiKey(request: FastifyRequest): Promise<Caller> {
     const token = /^Bearer (\S+)$/.exec(request.headers.authorization ?? '')?.[1];
-    if (token === undefined) throw new ApiException('unauthenticated', 'Send your API key as "Authorization: Bearer <key>"');
+    if (token === undefined)
+      throw new ApiException('unauthenticated', 'Send your API key as "Authorization: Bearer <key>"');
     const key = await firstRow<{ id: string; workspace_id: string; plan: Plan; is_stale: boolean }>(
       this.pool,
       `select k.id, k.workspace_id, w.plan,
@@ -62,7 +67,8 @@ export class AuthGuard implements CanActivate {
     );
     if (key === null) throw new ApiException('unauthenticated', 'This API key does not exist or was revoked');
     // Once a minute is enough to show when a key was last used, without a write on every request.
-    if (key.is_stale) await this.pool.query('update api_keys set last_used_at = now() where id = $1', [key.id]);
+    if (key.is_stale)
+      await this.pool.query('update api_keys set last_used_at = now() where id = $1', [key.id]);
     return {
       kind: 'api_key',
       apiKeyId: key.id,

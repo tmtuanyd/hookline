@@ -53,10 +53,20 @@ export class WorkspacesService {
          select $1, 'Demo shop', 'demo', $2, $3, $4, $5, true, $3
          where (select count(*) from workspaces where plan = 'demo' and expires_at > now()) < $6
          returning id`,
-        [id, hashToken(sessionToken), now, expiresAt, PLAN_LIMITS.demo.eventQuota, this.config.MAX_DEMO_WORKSPACES],
+        [
+          id,
+          hashToken(sessionToken),
+          now,
+          expiresAt,
+          PLAN_LIMITS.demo.eventQuota,
+          this.config.MAX_DEMO_WORKSPACES,
+        ],
       );
       if (created === null) {
-        throw new ApiException('limit_reached', 'Every demo workspace is taken right now. Try again in a few minutes');
+        throw new ApiException(
+          'limit_reached',
+          'Every demo workspace is taken right now. Try again in a few minutes',
+        );
       }
     });
     // Seeding takes a moment, so it does not hold the lock above.
@@ -108,7 +118,10 @@ export class WorkspacesService {
   }
 
   async setTraffic(scope: WorkspaceScope, isEnabled: boolean): Promise<Workspace> {
-    await this.pool.query('update workspaces set traffic_enabled = $2 where id = $1', [scope.workspaceId, isEnabled]);
+    await this.pool.query('update workspaces set traffic_enabled = $2 where id = $1', [
+      scope.workspaceId,
+      isEnabled,
+    ]);
     return this.get(scope);
   }
 

@@ -17,6 +17,8 @@ export function createOpenApiDocument(
   );
   if (!options.publicOnly) return document;
   // The dashboard's own routes change with the dashboard and are not a promise to anybody.
-  const paths = Object.fromEntries(Object.entries(document.paths).filter(([path]) => path.startsWith('/v1/')));
+  const paths = Object.fromEntries(
+    Object.entries(document.paths).filter(([path]) => path.startsWith('/v1/')),
+  );
   return { ...document, paths };
 }

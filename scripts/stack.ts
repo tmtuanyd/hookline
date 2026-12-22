@@ -56,7 +56,11 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
 }
 
 await new Promise<void>((done, fail) => {
-  const migration = spawn(process.execPath, ['packages/platform/dist/migrate.js'], { cwd: root, env, stdio: 'inherit' });
+  const migration = spawn(process.execPath, ['packages/platform/dist/migrate.js'], {
+    cwd: root,
+    env,
+    stdio: 'inherit',
+  });
   migration.on('exit', (code) => (code === 0 ? done() : fail(new Error('Migrations failed'))));
 });
 

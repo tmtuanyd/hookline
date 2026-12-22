@@ -16,7 +16,12 @@ import {
   type DeliveryJob,
   type Logger,
 } from '@hookline/platform';
-import { Inject, Injectable, type BeforeApplicationShutdown, type OnApplicationBootstrap } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  type BeforeApplicationShutdown,
+  type OnApplicationBootstrap,
+} from '@nestjs/common';
 import { SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
 import { WORKER_CONFIG, type WorkerConfig } from '../config.js';
 import { WebhookClient, type WebhookResponse } from '../outbound/webhook-client.js';
@@ -106,7 +111,9 @@ export class DeliveryWorker implements OnApplicationBootstrap, BeforeApplication
     for (const job of jobs) {
       const task = this.#deliver(job)
         // The lease expires and the delivery is tried again; the worker itself must keep going.
-        .catch((error: unknown) => this.logger.error({ err: error, deliveryId: job.deliveryId }, 'attempt not stored'))
+        .catch((error: unknown) =>
+          this.logger.error({ err: error, deliveryId: job.deliveryId }, 'attempt not stored'),
+        )
         .finally(() => {
           this.#running.delete(task);
           this.#wakeUp.wake();
@@ -125,7 +132,11 @@ export class DeliveryWorker implements OnApplicationBootstrap, BeforeApplication
     // Every attempt continues the trace of the request that created the event.
     const parent = contextFrom(job.traceparent);
     tracer()
-      .startSpan('queue.wait', { startTime: job.dueAt, attributes: { 'hookline.trigger': job.trigger } }, parent)
+      .startSpan(
+        'queue.wait',
+        { startTime: job.dueAt, attributes: { 'hookline.trigger': job.trigger } },
+        parent,
+      )
       .end(job.startedAt);
     const attributes = {
       'messaging.system': 'postgresql',
@@ -135,38 +146,46 @@ export class DeliveryWorker implements OnApplicationBootstrap, BeforeApplication
       'hookline.endpoint.id': job.endpointId,
       'hookline.attempt.number': job.attemptNumber,
     };
-    await withSpan({ name: 'delivery.attempt', kind: SpanKind.CONSUMER, attributes, parent }, async (span) => {
-      const url = this.#urlOf(job);
-      const requestHeaders = await signedHeaders({
-        eventId: job.eventId,
-        body: job.body,
-        at: new Date(),
-        secrets: openSecrets(this.secrets, job.endpointId, job.sealedSecrets),
-      });
-      const response = await this.#send(job, url, requestHeaders);
-      // Closing the client broke this request off. The receiver may still have accepted it,
-      // so do not store a failure; the lease records the attempt as lost.
-      if (this.#hasGivenUp) return;
-      const { result, ...log } = response;
-      const completion = await completeAttempt(this.pool, job, result, { ...log, requestUrl: url, requestHeaders });
+    await withSpan(
+      { name: 'delivery.attempt', kind: SpanKind.CONSUMER, attributes, parent },
+      async (span) => {
+        const url = this.#urlOf(job);
+        const requestHeaders = await signedHeaders({
+          eventId: job.eventId,
+          body: job.body,
+          at: new Date(),
+          secrets: openSecrets(this.secrets, job.endpointId, job.sealedSecrets),
+        });
+        const response = await this.#send(job, url, requestHeaders);
+        // Closing the client broke this request off. The receiver may still have accepted it,
+        // so do not store a failure; the lease records the attempt as lost.
+        if (this.#hasGivenUp) return;
+        const { result, ...log } = response;
+        const completion = await completeAttempt(this.pool, job, result, {
+          ...log,
+          requestUrl: url,
+          requestHeaders,
+        });
 
-      span.setAttribute('hookline.outcome', result.outcome);
-      if (result.outcome !== 'succeeded') span.setStatus({ code: SpanStatusCode.ERROR, message: result.outcome });
-      const fields = {
-        deliveryId: job.deliveryId,
-        endpointId: job.endpointId,
-        attempt: job.attemptNumber,
-        outcome: result.outcome,
-        durationMs: log.durationMs,
-      };
-      if (!completion.recorded) {
-        this.logger.warn(fields, 'lease expired before the result was stored, result discarded');
-        return;
-      }
-      this.logger.info({ ...fields, status: completion.attempt.deliveryStatus }, 'attempt finished');
-      if (job.isWatched) this.#live.attempt(job.workspaceId, completion.attempt);
-      if (completion.breakerChanged) this.#live.endpointChanged(job.workspaceId, job.endpointId);
-    });
+        span.setAttribute('hookline.outcome', result.outcome);
+        if (result.outcome !== 'succeeded')
+          span.setStatus({ code: SpanStatusCode.ERROR, message: result.outcome });
+        const fields = {
+          deliveryId: job.deliveryId,
+          endpointId: job.endpointId,
+          attempt: job.attemptNumber,
+          outcome: result.outcome,
+          durationMs: log.durationMs,
+        };
+        if (!completion.recorded) {
+          this.logger.warn(fields, 'lease expired before the result was stored, result discarded');
+          return;
+        }
+        this.logger.info({ ...fields, status: completion.attempt.deliveryStatus }, 'attempt finished');
+        if (job.isWatched) this.#live.attempt(job.workspaceId, completion.attempt);
+        if (completion.breakerChanged) this.#live.endpointChanged(job.workspaceId, job.endpointId);
+      },
+    );
   }
 
   #urlOf(job: DeliveryJob): string {
@@ -177,16 +196,22 @@ export class DeliveryWorker implements OnApplicationBootstrap, BeforeApplication
 
   #send(job: DeliveryJob, url: string, headers: Record<string, string>): Promise<WebhookResponse> {
     const webhook = { url, headers, body: job.body, timeoutMs: DELIVERY_POLICIES[job.plan].timeoutMs };
-    return withSpan({ name: 'POST webhook', kind: SpanKind.CLIENT, attributes: { 'http.request.method': 'POST' } }, async () => {
-      const response = await this.#dispatch(job, webhook);
-      if ('statusCode' in response.result) {
-        trace.getActiveSpan()?.setAttribute('http.response.status_code', response.result.statusCode);
-      }
-      return response;
-    });
+    return withSpan(
+      { name: 'POST webhook', kind: SpanKind.CLIENT, attributes: { 'http.request.method': 'POST' } },
+      async () => {
+        const response = await this.#dispatch(job, webhook);
+        if ('statusCode' in response.result) {
+          trace.getActiveSpan()?.setAttribute('http.response.status_code', response.result.statusCode);
+        }
+        return response;
+      },
+    );
   }
 
-  #dispatch(job: DeliveryJob, webhook: Parameters<WebhookClient['sendExternal']>[0]): Promise<WebhookResponse> {
+  #dispatch(
+    job: DeliveryJob,
+    webhook: Parameters<WebhookClient['sendExternal']>[0],
+  ): Promise<WebhookResponse> {
     if (job.target.kind === 'receiver') return this.client.sendToReceiver(webhook);
     if (this.config.ALLOW_EXTERNAL_ENDPOINTS) return this.client.sendExternal(webhook);
     return Promise.resolve({

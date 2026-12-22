@@ -38,14 +38,20 @@ describe('verify', () => {
   it('refuses anything that was changed', async () => {
     const headers = await signed();
     expect(await reasonOf(verify({ headers, body: `${body} `, secret }))).toBe('no_match');
-    expect(await reasonOf(verify({ headers: { ...headers, 'webhook-id': 'evt_2' }, body, secret }))).toBe('no_match');
+    expect(await reasonOf(verify({ headers: { ...headers, 'webhook-id': 'evt_2' }, body, secret }))).toBe(
+      'no_match',
+    );
     expect(await reasonOf(verify({ headers, body, secret: generateSecret() }))).toBe('no_match');
   });
 
   it('refuses old, future and broken timestamps', async () => {
     const at = (offsetMs: number): Date => new Date(Date.now() + offsetMs);
-    expect(await reasonOf(verify({ headers: await signed({ timestamp: at(-301_000) }), body, secret }))).toBe('too_old');
-    expect(await reasonOf(verify({ headers: await signed({ timestamp: at(302_000) }), body, secret }))).toBe('too_new');
+    expect(await reasonOf(verify({ headers: await signed({ timestamp: at(-301_000) }), body, secret }))).toBe(
+      'too_old',
+    );
+    expect(await reasonOf(verify({ headers: await signed({ timestamp: at(302_000) }), body, secret }))).toBe(
+      'too_new',
+    );
     const headers = { ...(await signed()), 'webhook-timestamp': '1e9' };
     expect(await reasonOf(verify({ headers, body, secret }))).toBe('invalid_timestamp');
   });
@@ -53,7 +59,9 @@ describe('verify', () => {
   it('survives malformed signature headers', async () => {
     const headers = await signed();
     for (const signature of ['v1,', 'v1,%%%', 'v1a,abc', ',', 'garbage']) {
-      expect(await reasonOf(verify({ headers: { ...headers, 'webhook-signature': signature }, body, secret }))).toBe('no_match');
+      expect(
+        await reasonOf(verify({ headers: { ...headers, 'webhook-signature': signature }, body, secret })),
+      ).toBe('no_match');
     }
     expect(await reasonOf(verify({ headers: {}, body, secret }))).toBe('missing_header');
   });

@@ -1,6 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "rootDir": "src", "outDir": "dist", "types": ["node"], "experimentalDecorators": true, "emitDecoratorMetadata": true },
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": ["node"],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
   "include": ["src"],
   "exclude": ["src/**/*.test.ts"],
   "references": [{ "path": "../core" }, { "path": "../sdk" }]

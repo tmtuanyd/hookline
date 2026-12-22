@@ -53,7 +53,8 @@ export class PublicApiController {
   @ApiHeader({
     name: 'Idempotency-Key',
     required: false,
-    description: 'Repeating a request with the same key and body returns the first event instead of creating another.',
+    description:
+      'Repeating a request with the same key and body returns the first event instead of creating another.',
   })
   @Returns(eventReceiptSchema, { status: 202, description: 'The event is stored and will be delivered' })
   @failure(400, 'The body or the idempotency key is not valid. `details` names each field')
@@ -66,7 +67,11 @@ export class PublicApiController {
     @Headers('idempotency-key') idempotencyKey: string | undefined,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<EventReceipt> {
-    const { receipt, wasRepeated } = await this.events.send(scope, event, parseIdempotencyKey(idempotencyKey));
+    const { receipt, wasRepeated } = await this.events.send(
+      scope,
+      event,
+      parseIdempotencyKey(idempotencyKey),
+    );
     if (wasRepeated) void reply.header('idempotency-replayed', 'true');
     return receipt;
   }

@@ -59,12 +59,12 @@ export type Resolver = (
 export function createGuardedLookup(resolve: Resolver = dnsLookup): LookupFunction {
   return (hostname, options, callback) => {
     resolve(hostname, { ...options, all: true }, (error, addresses) => {
-      if (error !== null) return callback(error, '');
+      if (error !== null) return void callback(error, '');
       const blocked = addresses.find(({ address }) => !isPublicAddress(address));
-      if (blocked !== undefined) return callback(notPublic(blocked.address), '');
+      if (blocked !== undefined) return void callback(notPublic(blocked.address), '');
       const [first] = addresses;
-      if (first === undefined) return callback(new Error(`No address found for ${hostname}`), '');
-      if (options.all === true) return callback(null, addresses);
+      if (first === undefined) return void callback(new Error(`No address found for ${hostname}`), '');
+      if (options.all === true) return void callback(null, addresses);
       callback(null, first.address, first.family);
     });
   };

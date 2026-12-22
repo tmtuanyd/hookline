@@ -1,6 +1,14 @@
 import { createHash } from 'node:crypto';
 import type { Plan, ReceiverBehaviour } from '@hookline/core';
-import { createPool, hashToken, ingestEvent, newId, newToken, SecretBox, type Pool } from '@hookline/platform';
+import {
+  createPool,
+  hashToken,
+  ingestEvent,
+  newId,
+  newToken,
+  SecretBox,
+  type Pool,
+} from '@hookline/platform';
 import { generateSecret } from '@hookline/sdk';
 import { inject } from 'vitest';
 
@@ -22,13 +30,10 @@ export async function createWorkspace(pool: Pool, plan: Plan = 'standard'): Prom
     plan,
     hashToken(session),
   ]);
-  await pool.query('insert into api_keys (id, workspace_id, name, prefix, key_hash) values ($1, $2, $3, $4, $5)', [
-    newId('key'),
-    workspaceId,
-    'Test',
-    apiKey.slice(0, 9),
-    hashToken(apiKey),
-  ]);
+  await pool.query(
+    'insert into api_keys (id, workspace_id, name, prefix, key_hash) values ($1, $2, $3, $4, $5)',
+    [newId('key'), workspaceId, 'Test', apiKey.slice(0, 9), hashToken(apiKey)],
+  );
   return { workspaceId, plan, cookie: `hookline_session=${session}`, apiKey };
 }
 
@@ -69,7 +74,11 @@ export async function sendEvents(pool: Pool, workspace: TestWorkspace, count: nu
   return ids;
 }
 
-export async function waitFor<Value>(what: string, read: () => Promise<Value | null | false> | Value | null | false, timeoutMs = 15_000): Promise<Value> {
+export async function waitFor<Value>(
+  what: string,
+  read: () => Promise<Value | null | false> | Value | null | false,
+  timeoutMs = 15_000,
+): Promise<Value> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     const value = await read();

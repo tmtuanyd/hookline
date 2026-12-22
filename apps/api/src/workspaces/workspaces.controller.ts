@@ -45,7 +45,10 @@ export class WorkspacesController {
 
   @Delete('workspace')
   @HttpCode(204)
-  async delete(@Scope() scope: WorkspaceScope, @Res({ passthrough: true }) reply: FastifyReply): Promise<void> {
+  async delete(
+    @Scope() scope: WorkspaceScope,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<void> {
     await this.workspaces.delete(scope);
     void reply.clearCookie(SESSION_COOKIE, this.#cookieScope());
   }

@@ -17,7 +17,9 @@ export class WorkSignal {
     this.#timer = setTimeout(() => {
       this.#timer = null;
       // Losing a signal only costs latency: workers poll as well.
-      this.bus.publish('work', '').catch((error: unknown) => this.logger.warn({ err: error }, 'work signal failed'));
+      this.bus
+        .publish('work', '')
+        .catch((error: unknown) => this.logger.warn({ err: error }, 'work signal failed'));
     }, COALESCE_MS);
   }
 }

@@ -38,7 +38,10 @@ export class ReceiversController {
     );
     if (endpoint === null) throw notFound('Receiver');
     if (!(await this.#isGenuine(endpointId, headers, rawBody?.toString('utf8') ?? ''))) {
-      return void reply.status(401).type('application/json').send(receiverBody('signature does not match', false));
+      return void reply
+        .status(401)
+        .type('application/json')
+        .send(receiverBody('signature does not match', false));
     }
 
     const plan = planReceiverReply({
@@ -53,7 +56,8 @@ export class ReceiversController {
       return void reply.status(504).send();
     }
     await delay(plan.delayMs);
-    const isDuplicate = plan.error === null && (await this.#wasSeenBefore(endpointId, headers['webhook-id'] ?? ''));
+    const isDuplicate =
+      plan.error === null && (await this.#wasSeenBefore(endpointId, headers['webhook-id'] ?? ''));
     void reply.status(plan.statusCode).type('application/json').send(receiverBody(plan.error, isDuplicate));
   }
 

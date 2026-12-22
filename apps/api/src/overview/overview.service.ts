@@ -76,6 +76,7 @@ function toBucket(row: GroupRow, at: Date): Bucket {
 
 function toPercentiles(row: GroupRow | undefined): Pick<Stats, 'p50' | 'p95' | 'p99'> {
   const [p50, p95, p99] = row?.percentiles ?? [];
-  const round = (value: number | null | undefined): number | null => (value == null ? null : Math.round(value));
+  const round = (value: number | null | undefined): number | null =>
+    value == null ? null : Math.round(value);
   return { p50: round(p50), p95: round(p95), p99: round(p99) };
 }

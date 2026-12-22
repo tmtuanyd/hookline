@@ -18,7 +18,10 @@ export class EventsService {
     idempotencyKey: string | null,
   ): Promise<{ receipt: EventReceipt; wasRepeated: boolean }> {
     if (Buffer.byteLength(JSON.stringify(event.data)) > MAX_EVENT_DATA_BYTES) {
-      throw new ApiException('payload_too_large', 'Event data can be at most 64 KB. Send a reference to larger content');
+      throw new ApiException(
+        'payload_too_large',
+        'Event data can be at most 64 KB. Send a reference to larger content',
+      );
     }
     const result = await ingestEvent(this.pool, { ...scope, ...event, idempotencyKey, simulated: false });
     switch (result.status) {
@@ -28,7 +31,10 @@ export class EventsService {
           'This idempotency key was already used for a different event. Use a new key for each event',
         );
       case 'quota_reached':
-        throw new ApiException('limit_reached', 'This demo workspace has used all its events. Open a new one');
+        throw new ApiException(
+          'limit_reached',
+          'This demo workspace has used all its events. Open a new one',
+        );
       case 'created':
         this.workSignal.send();
         return { receipt: await this.get(scope, result.eventId), wasRepeated: false };
@@ -44,7 +50,12 @@ export class EventsService {
       [scope.workspaceId, id],
     );
     if (event === null) throw notFound('Event');
-    const deliveries = await rows<{ id: string; endpointId: string; status: DeliveryStatus; attemptCount: number }>(
+    const deliveries = await rows<{
+      id: string;
+      endpointId: string;
+      status: DeliveryStatus;
+      attemptCount: number;
+    }>(
       this.pool,
       `select id, endpoint_id as "endpointId", status, attempt_count as "attemptCount"
        from deliveries where event_id = $1 order by id`,

@@ -118,7 +118,8 @@ export class RedisMessageBus implements MessageBus {
       }
     });
     this.#subscriber.on('ready', () => {
-      if (this.#wasReady) for (const subscription of [...this.#subscriptions.values()].flat()) subscription.onGap();
+      if (this.#wasReady)
+        for (const subscription of [...this.#subscriptions.values()].flat()) subscription.onGap();
       this.#wasReady = true;
     });
   }
@@ -145,7 +146,11 @@ export class RedisMessageBus implements MessageBus {
   }
 }
 
-export function createRedis(url: string, logger: Logger, options: { waitForConnection?: boolean } = {}): Redis {
+export function createRedis(
+  url: string,
+  logger: Logger,
+  options: { waitForConnection?: boolean } = {},
+): Redis {
   const redis = new Redis(url, {
     // Commands fail at once while disconnected, because their callers have a
     // fallback. A subscription waits instead.

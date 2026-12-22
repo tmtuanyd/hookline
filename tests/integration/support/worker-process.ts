@@ -26,7 +26,9 @@ export class WorkerProcess {
         worker.logs.push(line);
         if (line.includes('worker started')) done(worker);
       });
-      child.once('exit', (code) => fail(new Error(`The worker stopped with code ${code}:\n${worker.logs.join('\n')}`)));
+      child.once('exit', (code) =>
+        fail(new Error(`The worker stopped with code ${code}:\n${worker.logs.join('\n')}`)),
+      );
     });
   }
 

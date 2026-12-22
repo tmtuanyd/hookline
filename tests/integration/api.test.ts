@@ -36,11 +36,15 @@ const countOf = async (table: 'events' | 'deliveries'): Promise<number> =>
 
 describe('duplicate events', () => {
   it('creates one event for twenty simultaneous requests with one key', async () => {
-    const responses = await Promise.all(Array.from({ length: 20 }, () => send(event, { 'idempotency-key': 'order-1' })));
+    const responses = await Promise.all(
+      Array.from({ length: 20 }, () => send(event, { 'idempotency-key': 'order-1' })),
+    );
     expect(responses.map((response) => response.statusCode)).toEqual(Array.from({ length: 20 }, () => 202));
     const ids = responses.map((response) => eventReceiptSchema.parse(response.json()).id);
     expect(new Set(ids).size).toBe(1);
-    expect(responses.filter((response) => response.headers['idempotency-replayed'] === 'true')).toHaveLength(19);
+    expect(responses.filter((response) => response.headers['idempotency-replayed'] === 'true')).toHaveLength(
+      19,
+    );
     expect(await countOf('events')).toBe(1);
     expect(await countOf('deliveries')).toBe(1);
   });
@@ -55,7 +59,10 @@ describe('duplicate events', () => {
   it('keeps the keys of two workspaces apart', async () => {
     const other = await createWorkspace(pool);
     await send(event, { 'idempotency-key': 'same' });
-    const response = await send({ ...event, data: {} }, { 'idempotency-key': 'same', authorization: `Bearer ${other.apiKey}` });
+    const response = await send(
+      { ...event, data: {} },
+      { 'idempotency-key': 'same', authorization: `Bearer ${other.apiKey}` },
+    );
     expect(response.statusCode).toBe(202);
     expect(await countOf('events')).toBe(2);
   });
@@ -78,7 +85,13 @@ describe('validation and errors', () => {
   it.each([
     ['a bad idempotency key', event, { 'idempotency-key': 'with space' }, 400, 'invalid_request'],
     ['too much data', { type: 'a.b', data: { text: 'x'.repeat(65 * 1024) } }, {}, 413, 'payload_too_large'],
-    ['a body beyond the server limit', { type: 'a.b', data: { text: 'x'.repeat(200 * 1024) } }, {}, 413, 'payload_too_large'],
+    [
+      'a body beyond the server limit',
+      { type: 'a.b', data: { text: 'x'.repeat(200 * 1024) } },
+      {},
+      413,
+      'payload_too_large',
+    ],
     ['an unknown key', event, { authorization: 'Bearer hk_wrong' }, 401, 'unauthenticated'],
     ['no key', event, { authorization: '' }, 401, 'unauthenticated'],
   ])('answers %s in the error format', async (_, payload, headers, status, code) => {
@@ -89,7 +102,9 @@ describe('validation and errors', () => {
 
   it('stops counting quota at the limit and stores nothing beyond it', async () => {
     await pool.query('update workspaces set event_quota = 3');
-    const statuses = (await Promise.all(Array.from({ length: 6 }, () => send(event)))).map((response) => response.statusCode);
+    const statuses = (await Promise.all(Array.from({ length: 6 }, () => send(event)))).map(
+      (response) => response.statusCode,
+    );
     expect(statuses.sort()).toEqual([202, 202, 202, 403, 403, 403]);
     expect(await countOf('events')).toBe(3);
   });
@@ -150,7 +165,9 @@ describe('tenant isolation', () => {
       path.includes('{') ? Object.keys(methods).map((method) => `${method.toUpperCase()} ${path}`) : [],
     );
     // Receivers are public and check a signature instead of a caller.
-    expect(routes.filter((route) => !route.includes('/receivers/')).sort()).toEqual(Object.keys(ROUTES).sort());
+    expect(routes.filter((route) => !route.includes('/receivers/')).sort()).toEqual(
+      Object.keys(ROUTES).sort(),
+    );
   });
 
   it('answers 404 for resources of another workspace and leaves them unchanged', async () => {
@@ -180,7 +197,8 @@ describe('tenant isolation', () => {
       const response = await app.inject({
         method,
         url: path.replace('{id}', ids[resource] ?? 'missing'),
-        headers: via === 'session' ? { cookie: intruder.cookie } : { authorization: `Bearer ${intruder.apiKey}` },
+        headers:
+          via === 'session' ? { cookie: intruder.cookie } : { authorization: `Bearer ${intruder.apiKey}` },
         ...(body === undefined ? {} : { payload: body }),
       });
       expect(`${route} ${response.statusCode}`).toBe(`${route} 404`);
@@ -192,15 +210,23 @@ describe('tenant isolation', () => {
     const receipt = eventReceiptSchema.parse((await send(event)).json());
     await pool.query("update deliveries set status = 'dead', dead_reason = 'exhausted', finished_at = now()");
     const { cookie } = await createWorkspace(pool);
-    const list = async (url: string): Promise<unknown> => (await app.inject({ url, headers: { cookie } })).json();
+    const list = async (url: string): Promise<unknown> =>
+      (await app.inject({ url, headers: { cookie } })).json();
     expect(await list('/api/deliveries')).toEqual({ deliveries: [], nextCursor: null });
-    expect(await list(`/api/deliveries?endpointId=${receipt.deliveries[0]?.endpointId}`)).toMatchObject({ deliveries: [] });
+    expect(await list(`/api/deliveries?endpointId=${receipt.deliveries[0]?.endpointId}`)).toMatchObject({
+      deliveries: [],
+    });
     expect(await list('/api/endpoints')).toEqual({ endpoints: [] });
     expect(await list('/api/recent-attempts')).toMatchObject({ attempts: [] });
     expect(await list('/api/overview')).toMatchObject({ lanes: [] });
 
     for (const payload of [{ allDead: true }, { ids: [receipt.deliveries[0]?.id] }]) {
-      const replay = await app.inject({ method: 'POST', url: '/api/deliveries/replay', headers: { cookie }, payload });
+      const replay = await app.inject({
+        method: 'POST',
+        url: '/api/deliveries/replay',
+        headers: { cookie },
+        payload,
+      });
       expect(replay.json()).toEqual({ replayed: 0 });
     }
   });

@@ -21,7 +21,11 @@ import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
  * Spans are always created, so trace ids appear in logs and in the dashboard.
  * They are exported only when OTEL_EXPORTER_OTLP_ENDPOINT is set.
  */
-export function startTelemetry(options: { service: string; exportSpans: boolean; processors?: SpanProcessor[] }): {
+export function startTelemetry(options: {
+  service: string;
+  exportSpans: boolean;
+  processors?: SpanProcessor[];
+}): {
   stop: () => Promise<void>;
 } {
   const provider = new TracerProvider({
@@ -47,7 +51,11 @@ export async function withSpan<Result>(
   work: (span: Span) => Promise<Result>,
 ): Promise<Result> {
   const parent = options.parent ?? context.active();
-  const span = tracer().startSpan(options.name, { kind: options.kind, attributes: options.attributes }, parent);
+  const span = tracer().startSpan(
+    options.name,
+    { kind: options.kind, attributes: options.attributes },
+    parent,
+  );
   try {
     return await context.with(trace.setSpan(parent, span), () => work(span));
   } catch (error) {

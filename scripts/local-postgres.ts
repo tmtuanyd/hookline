@@ -14,7 +14,9 @@ export function localDatabaseUrl(database: string): string {
  * Makes sure a Postgres with this database is running on port 54344. Starts an
  * embedded one if nothing answers there, so local work needs no Docker.
  */
-export async function ensureLocalPostgres(database: string): Promise<{ url: string; stop: () => Promise<void> }> {
+export async function ensureLocalPostgres(
+  database: string,
+): Promise<{ url: string; stop: () => Promise<void> }> {
   let stop = async (): Promise<void> => {};
   if (!(await isRunning())) {
     const server = new EmbeddedPostgres({
@@ -38,7 +40,10 @@ export async function ensureLocalPostgres(database: string): Promise<{ url: stri
 }
 
 async function isRunning(): Promise<boolean> {
-  const client = new pg.Client({ connectionString: localDatabaseUrl('postgres'), connectionTimeoutMillis: 1_000 });
+  const client = new pg.Client({
+    connectionString: localDatabaseUrl('postgres'),
+    connectionTimeoutMillis: 1_000,
+  });
   try {
     await client.connect();
     await client.end();

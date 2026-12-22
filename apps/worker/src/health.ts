@@ -1,6 +1,12 @@
 import { createServer, type Server } from 'node:http';
 import { InjectLogger, Pool, type Logger } from '@hookline/platform';
-import { Inject, Injectable, type OnApplicationBootstrap, type OnApplicationShutdown, type OnModuleDestroy } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  type OnApplicationBootstrap,
+  type OnApplicationShutdown,
+  type OnModuleDestroy,
+} from '@nestjs/common';
 import { WORKER_CONFIG, type WorkerConfig } from './config.js';
 
 /** Health endpoints for an orchestrator. The worker serves no other HTTP. */

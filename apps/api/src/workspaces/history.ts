@@ -63,18 +63,16 @@ export function simulateEndpointHistory(options: {
   const { endpoint, policy, now, random } = options;
   const deliveries = options.events
     .filter((event) => endpoint.eventTypes.length === 0 || endpoint.eventTypes.includes(event.type))
-    .map(
-      (event): SimulatedDelivery => ({
-        eventId: event.id,
-        endpointId: endpoint.id,
-        createdAt: event.at,
-        attempts: [],
-        attemptsLeft: policy.maxAttempts,
-        dueAt: event.at,
-        end: null,
-        finishedAt: null,
-      }),
-    );
+    .map((event): SimulatedDelivery => ({
+      eventId: event.id,
+      endpointId: endpoint.id,
+      createdAt: event.at,
+      attempts: [],
+      attemptsLeft: policy.maxAttempts,
+      dueAt: event.at,
+      end: null,
+      finishedAt: null,
+    }));
 
   let breaker = CLOSED_BREAKER;
   let clock = new Date(0);
@@ -140,7 +138,11 @@ function attempt(
   }
   const isSuccess = reply.error === null;
   return {
-    result: { outcome: isSuccess ? 'succeeded' : 'http_error', statusCode: reply.statusCode, retryAfterMs: null },
+    result: {
+      outcome: isSuccess ? 'succeeded' : 'http_error',
+      statusCode: reply.statusCode,
+      retryAfterMs: null,
+    },
     durationMs: reply.delayMs + 2 + Math.round(random() * 4),
     responseBody: receiverBody(reply.error, false),
   };

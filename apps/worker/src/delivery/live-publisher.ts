@@ -30,7 +30,8 @@ export class LivePublisher {
     const batches = [...this.#attempts];
     this.#attempts.clear();
     const sent = batches.map(([workspaceId, attempts]) => publishAttempts(this.bus, workspaceId, attempts));
-    for (const result of await Promise.allSettled(sent)) if (result.status === 'rejected') this.#warn(result.reason);
+    for (const result of await Promise.allSettled(sent))
+      if (result.status === 'rejected') this.#warn(result.reason);
   }
 
   /** Dashboards catch up from the database, so a failed publish must never fail a delivery. */

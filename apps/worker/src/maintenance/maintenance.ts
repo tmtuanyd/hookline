@@ -40,7 +40,11 @@ export class Maintenance implements OnApplicationBootstrap, OnModuleDestroy {
     this.#every(5 * SECOND, 'heartbeat', () => this.#heartbeat());
     this.#every(SECOND, 'reap expired leases', () => this.#reap());
     this.#every(SECOND / 2, 'simulated traffic', () => this.#sendSimulatedTraffic());
-    this.#every(30 * SECOND, 'expire old deliveries', async () => void (await expireOldDeliveries(this.pool)));
+    this.#every(
+      30 * SECOND,
+      'expire old deliveries',
+      async () => void (await expireOldDeliveries(this.pool)),
+    );
     this.#every(30 * SECOND, 'delete expired workspaces', () => this.#deleteExpiredWorkspaces());
   }
 
@@ -83,10 +87,14 @@ export class Maintenance implements OnApplicationBootstrap, OnModuleDestroy {
   async #reap(): Promise<void> {
     const released = await reapExpiredLeases(this.pool);
     if (released.length === 0) return;
-    this.logger.warn({ deliveryIds: released.map((delivery) => delivery.deliveryId) }, 'recovered from a lost worker');
+    this.logger.warn(
+      { deliveryIds: released.map((delivery) => delivery.deliveryId) },
+      'recovered from a lost worker',
+    );
     this.workSignal.send();
     const endpoints = new Map(released.map((delivery) => [delivery.endpointId, delivery.workspaceId]));
-    for (const [endpointId, workspaceId] of endpoints) await publishEndpointChange(this.bus, workspaceId, endpointId);
+    for (const [endpointId, workspaceId] of endpoints)
+      await publishEndpointChange(this.bus, workspaceId, endpointId);
   }
 
   /** Sends the next sample event for each demo workspace that somebody is looking at. */
@@ -127,6 +135,7 @@ export class Maintenance implements OnApplicationBootstrap, OnModuleDestroy {
     const deleted = await this.pool.query(
       'delete from workspaces where id in (select id from workspaces where expires_at < now() limit 5 for update skip locked)',
     );
-    if ((deleted.rowCount ?? 0) > 0) this.logger.info({ count: deleted.rowCount }, 'expired workspaces deleted');
+    if ((deleted.rowCount ?? 0) > 0)
+      this.logger.info({ count: deleted.rowCount }, 'expired workspaces deleted');
   }
 }

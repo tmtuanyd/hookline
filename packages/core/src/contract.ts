@@ -56,19 +56,28 @@ export const eventTypeSchema = z
 
 export const sendEventSchema = z.strictObject({
   type: eventTypeSchema,
-  data: z.record(z.string(), z.json()).meta({ example: { invoiceId: 'inv_1042', amount: 12900, currency: 'usd' } }),
+  data: z
+    .record(z.string(), z.json())
+    .meta({ example: { invoiceId: 'inv_1042', amount: 12900, currency: 'usd' } }),
 });
 export type SendEvent = z.infer<typeof sendEventSchema>;
 
 /** Printable ASCII, so the key survives logs, proxies and a header round trip unchanged. */
-export const idempotencyKeySchema = z.string().regex(/^[\x21-\x7e]{1,255}$/, 'Use 1 to 255 printable ASCII characters without spaces');
+export const idempotencyKeySchema = z
+  .string()
+  .regex(/^[\x21-\x7e]{1,255}$/, 'Use 1 to 255 printable ASCII characters without spaces');
 
 export const eventReceiptSchema = z.object({
   id: z.string(),
   type: z.string(),
   createdAt: timestamp,
   deliveries: z.array(
-    z.object({ id: z.string(), endpointId: z.string(), status: deliveryStatusSchema, attemptCount: z.number() }),
+    z.object({
+      id: z.string(),
+      endpointId: z.string(),
+      status: deliveryStatusSchema,
+      attemptCount: z.number(),
+    }),
   ),
 });
 export type EventReceipt = z.infer<typeof eventReceiptSchema>;
@@ -152,7 +161,11 @@ export const updateEndpointSchema = z.strictObject({
 export type UpdateEndpoint = z.infer<typeof updateEndpointSchema>;
 
 export const rotateSecretSchema = z.strictObject({
-  overlapSeconds: z.number().int().min(0).max(7 * 24 * 3600),
+  overlapSeconds: z
+    .number()
+    .int()
+    .min(0)
+    .max(7 * 24 * 3600),
 });
 
 export const endpointSecretsSchema = z.object({
@@ -201,7 +214,10 @@ export const deliveryQuerySchema = deliveryFilterSchema.extend({
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
 
-export const deliveryPageSchema = z.object({ deliveries: z.array(deliverySchema), nextCursor: z.string().nullable() });
+export const deliveryPageSchema = z.object({
+  deliveries: z.array(deliverySchema),
+  nextCursor: z.string().nullable(),
+});
 export type DeliveryPage = z.infer<typeof deliveryPageSchema>;
 
 const headersSchema = z.record(z.string(), z.string());

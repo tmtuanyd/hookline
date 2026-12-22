@@ -1,4 +1,8 @@
-import { applyDecorators, SerializeOptions, type StandardSchemaSerializerInterceptorOptions } from '@nestjs/common';
+import {
+  applyDecorators,
+  SerializeOptions,
+  type StandardSchemaSerializerInterceptorOptions,
+} from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 
 type Schema = NonNullable<StandardSchemaSerializerInterceptorOptions['schema']>;

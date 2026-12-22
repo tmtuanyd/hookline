@@ -92,7 +92,11 @@ export class Hookline<Events extends EventMap = EventMap> {
     }
   }
 
-  #fetch(method: string, path: string, options: { body?: unknown; idempotencyKey?: string }): Promise<Response> {
+  #fetch(
+    method: string,
+    path: string,
+    options: { body?: unknown; idempotencyKey?: string },
+  ): Promise<Response> {
     const headers: Record<string, string> = { authorization: `Bearer ${this.#options.apiKey}` };
     if (options.body !== undefined) headers['content-type'] = 'application/json';
     if (options.idempotencyKey !== undefined) headers['idempotency-key'] = options.idempotencyKey;
@@ -110,14 +114,16 @@ export class Hookline<Events extends EventMap = EventMap> {
 async function toError(response: Response): Promise<HooklineError> {
   const requestId = response.headers.get('x-request-id');
   const body: unknown = await response.json().catch(() => null);
-  if (isErrorBody(body)) return new HooklineError(response.status, body.error.code, body.error.message, requestId);
+  if (isErrorBody(body))
+    return new HooklineError(response.status, body.error.code, body.error.message, requestId);
   return new HooklineError(response.status, 'unknown', `Hookline answered ${response.status}`, requestId);
 }
 
 function isErrorBody(value: unknown): value is { error: { code: string; message: string } } {
   if (typeof value !== 'object' || value === null || !('error' in value)) return false;
   const { error } = value;
-  if (typeof error !== 'object' || error === null || !('code' in error) || !('message' in error)) return false;
+  if (typeof error !== 'object' || error === null || !('code' in error) || !('message' in error))
+    return false;
   return typeof error.code === 'string' && typeof error.message === 'string';
 }
 

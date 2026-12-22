@@ -153,13 +153,17 @@ export function claimDeliveries(
       ),
     );
     // Also for endpoints that got no slots, or they would stay at the front and crowd out others.
-    await db.query('update endpoints set last_polled_at = clock_timestamp() where id = any($1)', [endpointIds]);
+    await db.query('update endpoints set last_polled_at = clock_timestamp() where id = any($1)', [
+      endpointIds,
+    ]);
 
     const jobs = await claimForEndpoints(db, {
       workerId: options.workerId,
       endpointIds,
       slots,
-      leaseMs: candidates.map((candidate) => DELIVERY_POLICIES[candidate.plan].timeoutMs + options.leaseGraceMs),
+      leaseMs: candidates.map(
+        (candidate) => DELIVERY_POLICIES[candidate.plan].timeoutMs + options.leaseGraceMs,
+      ),
     });
 
     const claimedFrom = new Set(jobs.map((job) => job.endpointId));
@@ -257,7 +261,10 @@ function toJob(row: ClaimedRow): DeliveryJob {
     trigger: row.next_trigger,
     dueAt: row.due_at,
     startedAt: row.started_at,
-    sealedSecrets: row.secrets.map(({ id, ciphertext }) => ({ id, ciphertext: Buffer.from(ciphertext, 'base64') })),
+    sealedSecrets: row.secrets.map(({ id, ciphertext }) => ({
+      id,
+      ciphertext: Buffer.from(ciphertext, 'base64'),
+    })),
     isWatched: row.is_watched,
   };
 }
@@ -268,7 +275,11 @@ function toTarget(row: Pick<ClaimedRow, 'receiver' | 'external_url'>): DeliveryJ
   throw new Error('An endpoint must have a receiver or a URL');
 }
 
-const STATUS_AFTER: Record<NextStep['step'], DeliveryStatus> = { done: 'succeeded', retry: 'pending', dead: 'dead' };
+const STATUS_AFTER: Record<NextStep['step'], DeliveryStatus> = {
+  done: 'succeeded',
+  retry: 'pending',
+  dead: 'dead',
+};
 
 export type Completion =
   | { recorded: true; attempt: LaneAttempt; breakerChanged: boolean }
@@ -356,9 +367,10 @@ export function completeAttempt(
       breakerChanged = after.state !== before.state;
     }
     if (next.step === 'dead' && next.disableEndpoint) {
-      await db.query("update endpoints set enabled = false, disabled_reason = 'gone' where id = $1 and enabled", [
-        job.endpointId,
-      ]);
+      await db.query(
+        "update endpoints set enabled = false, disabled_reason = 'gone' where id = $1 and enabled",
+        [job.endpointId],
+      );
       breakerChanged = true;
     }
     return {

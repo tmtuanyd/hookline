@@ -93,7 +93,12 @@ export class DeliveriesService {
 
   async get(scope: WorkspaceScope, id: string): Promise<DeliveryDetail> {
     const row = await firstRow<
-      DeliveryRow & { body: string; held_until: Date | null; is_built_in: boolean; requests_accepted: number | null }
+      DeliveryRow & {
+        body: string;
+        held_until: Date | null;
+        is_built_in: boolean;
+        requests_accepted: number | null;
+      }
     >(
       this.pool,
       `select ${DELIVERY_COLUMNS}, ev.body, e.receiver is not null as is_built_in, r.requests_accepted,
@@ -119,7 +124,9 @@ export class DeliveriesService {
       ...toDelivery(row, []),
       body: row.body,
       heldUntil: row.held_until?.toISOString() ?? null,
-      receiverLog: row.is_built_in ? { requestsAccepted: accepted, timesProcessed: Math.min(accepted, 1) } : null,
+      receiverLog: row.is_built_in
+        ? { requestsAccepted: accepted, timesProcessed: Math.min(accepted, 1) }
+        : null,
       attempts: attempts.map(toAttemptDetail),
     };
   }
@@ -127,12 +134,16 @@ export class DeliveriesService {
   async replay(scope: WorkspaceScope, id: string): Promise<{ replayed: number }> {
     const replayed = await replayDeliveries(this.pool, scope, { ids: [id] });
     if (replayed === 0) {
-      const delivery = await firstRow(this.pool, 'select id from deliveries where workspace_id = $1 and id = $2', [
-        scope.workspaceId,
-        id,
-      ]);
+      const delivery = await firstRow(
+        this.pool,
+        'select id from deliveries where workspace_id = $1 and id = $2',
+        [scope.workspaceId, id],
+      );
       if (delivery === null) throw notFound('Delivery');
-      throw new ApiException('conflict', 'This delivery is still in progress. It can be replayed once it has finished');
+      throw new ApiException(
+        'conflict',
+        'This delivery is still in progress. It can be replayed once it has finished',
+      );
     }
     this.workSignal.send();
     return { replayed };

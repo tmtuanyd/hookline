@@ -7,7 +7,16 @@ import {
   type ReceiverBehaviour,
   type UpdateEndpoint,
 } from '@hookline/core';
-import { firstRow, inTransaction, Pool, rows, SecretBox, toBreaker, WorkSignal, type Queryable } from '@hookline/platform';
+import {
+  firstRow,
+  inTransaction,
+  Pool,
+  rows,
+  SecretBox,
+  toBreaker,
+  WorkSignal,
+  type Queryable,
+} from '@hookline/platform';
 import { generateSecret } from '@hookline/sdk';
 import { Inject, Injectable } from '@nestjs/common';
 import type { WorkspaceScope } from '../auth/caller.js';
@@ -71,7 +80,10 @@ export class EndpointsService {
       );
       const limit = PLAN_LIMITS[scope.plan].maxEndpoints;
       if ((used?.count ?? 0) >= limit) {
-        throw new ApiException('limit_reached', `This workspace can have ${limit} endpoints. Delete one first`);
+        throw new ApiException(
+          'limit_reached',
+          `This workspace can have ${limit} endpoints. Delete one first`,
+        );
       }
       const created = await insertEndpoint(db, this.secrets, {
         workspaceId: scope.workspaceId,
@@ -141,7 +153,10 @@ export class EndpointsService {
         [id],
       );
       if ((valid?.count ?? 0) > MAX_VALID_SECRETS) {
-        throw new ApiException('conflict', 'Two earlier secrets are still valid. Wait for one to expire before rotating again');
+        throw new ApiException(
+          'conflict',
+          'Two earlier secrets are still valid. Wait for one to expire before rotating again',
+        );
       }
     });
     return this.get(scope, id);
@@ -197,7 +212,9 @@ function toEndpoint(row: EndpointRow): Endpoint {
     url: row.external_url ?? `/receivers/${row.id}`,
     receiver: row.receiver,
     receiverRecoversAt:
-      row.receiver === 'recovering' ? new Date(row.receiver_changed_at.getTime() + RECOVERY_MS).toISOString() : null,
+      row.receiver === 'recovering'
+        ? new Date(row.receiver_changed_at.getTime() + RECOVERY_MS).toISOString()
+        : null,
     eventTypes: row.event_types,
     enabled: row.enabled,
     disabledReason: row.disabled_reason,

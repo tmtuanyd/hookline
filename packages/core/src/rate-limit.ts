@@ -17,6 +17,7 @@ export function decideRateLimit(
   const intervalMs = windowMs / limit;
   const theoreticalArrivalMs = Math.max(storedArrivalMs ?? nowMs, nowMs) + intervalMs;
   const allowedFromMs = theoreticalArrivalMs - windowMs;
-  if (allowedFromMs > nowMs) return { allowed: false, remaining: 0, retryAfterMs: Math.ceil(allowedFromMs - nowMs) };
+  if (allowedFromMs > nowMs)
+    return { allowed: false, remaining: 0, retryAfterMs: Math.ceil(allowedFromMs - nowMs) };
   return { allowed: true, remaining: Math.floor((nowMs - allowedFromMs) / intervalMs), theoreticalArrivalMs };
 }

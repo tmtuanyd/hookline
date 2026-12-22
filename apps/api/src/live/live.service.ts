@@ -1,6 +1,20 @@
 import { randomUUID } from 'node:crypto';
-import type { AttemptOutcome, AttemptTrigger, DeliveryStatus, LaneAttempt, LiveMessage } from '@hookline/core';
-import { InjectLogger, liveNoticeSchema, MessageBus, Pool, rows, type LiveNotice, type Logger } from '@hookline/platform';
+import type {
+  AttemptOutcome,
+  AttemptTrigger,
+  DeliveryStatus,
+  LaneAttempt,
+  LiveMessage,
+} from '@hookline/core';
+import {
+  InjectLogger,
+  liveNoticeSchema,
+  MessageBus,
+  Pool,
+  rows,
+  type LiveNotice,
+  type Logger,
+} from '@hookline/platform';
 import { Injectable, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 import { Observable, type Subscriber } from 'rxjs';
 import type { WorkspaceScope } from '../auth/caller.js';
@@ -52,13 +66,17 @@ export class LiveService implements OnApplicationBootstrap, OnModuleDestroy {
   /** Ends the streams first. Otherwise they would keep the HTTP server open until the shutdown is forced. */
   onModuleDestroy(): void {
     if (this.#heartbeat !== null) clearInterval(this.#heartbeat);
-    for (const streams of this.#streams.values()) for (const subscriber of streams.values()) subscriber.complete();
+    for (const streams of this.#streams.values())
+      for (const subscriber of streams.values()) subscriber.complete();
   }
 
   open(scope: WorkspaceScope, resumeFromMs: number | null): Observable<LiveEvent> {
     const { workspaceId } = scope;
     if ((this.#streams.get(workspaceId)?.size ?? 0) >= MAX_STREAMS_PER_WORKSPACE) {
-      throw new ApiException('rate_limited', 'Too many live connections for this workspace. Close another tab');
+      throw new ApiException(
+        'rate_limited',
+        'Too many live connections for this workspace. Close another tab',
+      );
     }
     return new Observable((subscriber) => {
       const streamId = randomUUID();
@@ -101,7 +119,12 @@ export class LiveService implements OnApplicationBootstrap, OnModuleDestroy {
     return attempts.length > MAX_GAP_ATTEMPTS ? [{ kind: 'reset' }] : [{ kind: 'attempts', attempts }];
   }
 
-  async #attemptsSince(workspaceId: string, startedSince: Date, changedSince: Date, limit: number): Promise<LaneAttempt[]> {
+  async #attemptsSince(
+    workspaceId: string,
+    startedSince: Date,
+    changedSince: Date,
+    limit: number,
+  ): Promise<LaneAttempt[]> {
     const found = await rows<{
       delivery_id: string;
       endpoint_id: string;
@@ -161,7 +184,8 @@ export class LiveService implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   #broadcast(message: LiveMessage): void {
-    for (const streams of this.#streams.values()) for (const stream of streams.values()) this.#send(stream, message);
+    for (const streams of this.#streams.values())
+      for (const stream of streams.values()) this.#send(stream, message);
   }
 
   #send(subscriber: Subscriber<LiveEvent>, data: LiveMessage): void {

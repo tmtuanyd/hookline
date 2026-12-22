@@ -35,7 +35,9 @@ export class PlatformModule implements OnApplicationShutdown {
         ? new PostgresMessageBus({ pool, url: config.DATABASE_URL, logger })
         : new RedisMessageBus({ url: redisUrl, logger });
     const rateLimiter =
-      redisUrl === undefined ? new MemoryRateLimiter() : new RedisRateLimiter(createRedis(redisUrl, logger), logger);
+      redisUrl === undefined
+        ? new MemoryRateLimiter()
+        : new RedisRateLimiter(createRedis(redisUrl, logger), logger);
     const providers = [
       { provide: LOGGER, useValue: logger },
       { provide: Pool, useValue: pool },

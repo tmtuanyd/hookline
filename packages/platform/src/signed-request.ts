@@ -8,7 +8,12 @@ export async function signedHeaders(options: {
   at: Date;
   secrets: readonly [string, ...string[]];
 }): Promise<Record<string, string>> {
-  const signature = await sign({ id: options.eventId, timestamp: options.at, body: options.body, secrets: options.secrets });
+  const signature = await sign({
+    id: options.eventId,
+    timestamp: options.at,
+    body: options.body,
+    secrets: options.secrets,
+  });
   return { 'content-type': 'application/json', 'user-agent': 'Hookline/1.0', ...signature };
 }
 

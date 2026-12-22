@@ -22,7 +22,10 @@ export const sharedConfigSchema = z.object({
 export type SharedConfig = z.infer<typeof sharedConfigSchema>;
 
 /** Parses the environment and names every bad variable at once, instead of failing on first use. */
-export function readConfig<Schema extends z.ZodType>(schema: Schema, env: NodeJS.ProcessEnv): z.output<Schema> {
+export function readConfig<Schema extends z.ZodType>(
+  schema: Schema,
+  env: NodeJS.ProcessEnv,
+): z.output<Schema> {
   // An empty variable in a .env or compose file means "not set".
   const present = Object.fromEntries(Object.entries(env).filter(([, value]) => value !== ''));
   const result = schema.safeParse(present);

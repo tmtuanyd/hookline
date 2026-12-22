@@ -41,7 +41,9 @@ describe('parseRetryAfterMs', () => {
 
 it('lets a delivery use every attempt before it is too old', () => {
   for (const policy of Object.values(DELIVERY_POLICIES)) {
-    const longest = Array.from({ length: policy.maxAttempts - 1 }, (_, i) => retryCeilingMs(i + 1, policy.retry));
+    const longest = Array.from({ length: policy.maxAttempts - 1 }, (_, i) =>
+      retryCeilingMs(i + 1, policy.retry),
+    );
     const total = longest.reduce((sum, ms) => sum + ms, 0) + policy.maxAttempts * policy.timeoutMs;
     expect(total).toBeLessThan(policy.maxAgeMs);
   }

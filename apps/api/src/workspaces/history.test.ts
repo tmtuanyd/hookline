@@ -25,18 +25,23 @@ function simulate(receiver: ReceiverBehaviour) {
 }
 
 describe('simulated history', () => {
-  it.each(['healthy', 'flaky', 'slow', 'recovering', 'failing', 'timeout'] as const)('obeys the queue rules: %s', (receiver) => {
-    for (const delivery of simulate(receiver).deliveries) {
-      expect(delivery.attempts.length + delivery.attemptsLeft).toBe(policy.maxAttempts);
-      expect(delivery.attempts.map((attempt) => attempt.number)).toEqual(delivery.attempts.map((_, i) => i + 1));
-      for (const [i, attempt] of delivery.attempts.entries()) {
-        expect(attempt.startedAt.getTime() + attempt.durationMs).toBeLessThan(now.getTime());
-        const previous = delivery.attempts[i - 1];
-        if (previous?.retryAt) expect(attempt.startedAt >= previous.retryAt).toBe(true);
+  it.each(['healthy', 'flaky', 'slow', 'recovering', 'failing', 'timeout'] as const)(
+    'obeys the queue rules: %s',
+    (receiver) => {
+      for (const delivery of simulate(receiver).deliveries) {
+        expect(delivery.attempts.length + delivery.attemptsLeft).toBe(policy.maxAttempts);
+        expect(delivery.attempts.map((attempt) => attempt.number)).toEqual(
+          delivery.attempts.map((_, i) => i + 1),
+        );
+        for (const [i, attempt] of delivery.attempts.entries()) {
+          expect(attempt.startedAt.getTime() + attempt.durationMs).toBeLessThan(now.getTime());
+          const previous = delivery.attempts[i - 1];
+          if (previous?.retryAt) expect(attempt.startedAt >= previous.retryAt).toBe(true);
+        }
+        if (delivery.end?.status === 'dead') expect(delivery.attemptsLeft).toBe(0);
       }
-      if (delivery.end?.status === 'dead') expect(delivery.attemptsLeft).toBe(0);
-    }
-  });
+    },
+  );
 
   it('shows the outage of a recovering receiver and nothing dead after it', () => {
     const { deliveries, breaker } = simulate('recovering');

@@ -116,5 +116,7 @@ async function spendQuota(db: Queryable, workspaceId: string): Promise<void> {
 }
 
 function hashRequest(event: NewEvent): Buffer {
-  return createHash('sha256').update(JSON.stringify([event.type, event.data])).digest();
+  return createHash('sha256')
+    .update(JSON.stringify([event.type, event.data]))
+    .digest();
 }

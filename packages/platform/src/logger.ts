@@ -33,7 +33,10 @@ export function nestLogger(logger: Logger): {
     (level: 'debug' | 'warn' | 'error') =>
     (message: unknown, ...context: unknown[]): void => {
       const fields = message instanceof Error ? { err: message } : {};
-      logger[level]({ ...fields, context: context.at(-1) }, message instanceof Error ? message.message : String(message));
+      logger[level](
+        { ...fields, context: context.at(-1) },
+        message instanceof Error ? message.message : String(message),
+      );
     };
   // Nest's start-up chatter is useful when debugging, not on every boot.
   return { log: write('debug'), debug: write('debug'), warn: write('warn'), error: write('error') };

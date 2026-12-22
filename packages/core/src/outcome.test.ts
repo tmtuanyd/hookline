@@ -6,7 +6,9 @@ const http = (statusCode: number, retryAfterMs: number | null = null) =>
 
 describe('nextStep', () => {
   it('finishes after a 2xx', () => {
-    expect(nextStep({ outcome: 'succeeded', statusCode: 204, retryAfterMs: null }, 3)).toEqual({ step: 'done' });
+    expect(nextStep({ outcome: 'succeeded', statusCode: 204, retryAfterMs: null }, 3)).toEqual({
+      step: 'done',
+    });
   });
   it('retries failures, redirects included, while attempts are left', () => {
     expect(nextStep(http(302), 1).step).toBe('retry');

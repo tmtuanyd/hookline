@@ -38,7 +38,12 @@ export async function seedDemoWorkspace(
       eventTypes: demo.eventTypes,
     });
     const { deliveries, breaker } = simulateEndpointHistory({
-      endpoint: { id, receiver: demo.receiver, eventTypes: demo.eventTypes, outageAt: new Date(now.getTime() - 21 * MINUTE) },
+      endpoint: {
+        id,
+        receiver: demo.receiver,
+        eventTypes: demo.eventTypes,
+        outageAt: new Date(now.getTime() - 21 * MINUTE),
+      },
       events,
       policy: DELIVERY_POLICIES.demo,
       now,
@@ -46,11 +51,10 @@ export async function seedDemoWorkspace(
     });
     await insertDeliveries(db, { workspaceId, endpointId: id, secret, deliveries, bodies });
     if (breaker.state === 'open') {
-      await db.query("update endpoints set breaker_state = 'open', open_until = $2, open_count = $3 where id = $1", [
-        id,
-        breaker.openUntil,
-        breaker.openCount,
-      ]);
+      await db.query(
+        "update endpoints set breaker_state = 'open', open_until = $2, open_count = $3 where id = $1",
+        [id, breaker.openUntil, breaker.openCount],
+      );
     }
   }
 }
@@ -141,7 +145,8 @@ async function insertDeliveries(
           at: attempt.startedAt,
           secrets: [secret],
         }),
-        response_headers: attempt.responseBody === null ? null : { 'content-type': 'application/json; charset=utf-8' },
+        response_headers:
+          attempt.responseBody === null ? null : { 'content-type': 'application/json; charset=utf-8' },
         response_body: attempt.responseBody,
       })),
     ),

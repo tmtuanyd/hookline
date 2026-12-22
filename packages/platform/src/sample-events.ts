@@ -8,7 +8,11 @@ const COUNTRIES = ['AU', 'SG', 'DE', 'GB', 'US', 'NL'];
 const CARRIERS = ['Sendle', 'DHL', 'Ninja Van'];
 const DECLINES = ['card_declined', 'insufficient_funds', 'expired_card'];
 
-const GENERATORS: readonly { weight: number; type: string; data: (random: Random) => Record<string, unknown> }[] = [
+const GENERATORS: readonly {
+  weight: number;
+  type: string;
+  data: (random: Random) => Record<string, unknown>;
+}[] = [
   {
     weight: 5,
     type: 'order.created',

@@ -1,12 +1,22 @@
 import { parseRetryAfterMs, type AttemptResult } from '@hookline/core';
 import { Agent, request, type Dispatcher } from 'undici';
-import { BlockedAddressError, createGuardedLookup, parseExternalUrl, type Resolver } from './address-policy.js';
+import {
+  BlockedAddressError,
+  createGuardedLookup,
+  parseExternalUrl,
+  type Resolver,
+} from './address-policy.js';
 
 /** Enough to debug a receiver, too little to fill the database or the worker's memory. */
 const MAX_RESPONSE_BYTES = 16 * 1024;
 const MAX_RESPONSE_HEADER_BYTES = 16 * 1024;
 
-export type WebhookRequest = { url: string; headers: Record<string, string>; body: string; timeoutMs: number };
+export type WebhookRequest = {
+  url: string;
+  headers: Record<string, string>;
+  body: string;
+  timeoutMs: number;
+};
 
 export type WebhookResponse = {
   result: AttemptResult;
@@ -80,7 +90,10 @@ async function send(webhook: WebhookRequest, dispatcher: Dispatcher): Promise<We
     };
   } catch (error) {
     if (deadline.aborted) {
-      return failure({ outcome: 'timeout', error: `No response within ${webhook.timeoutMs / 1000} s` }, elapsedMs());
+      return failure(
+        { outcome: 'timeout', error: `No response within ${webhook.timeoutMs / 1000} s` },
+        elapsedMs(),
+      );
     }
     if (error instanceof BlockedAddressError) {
       return failure({ outcome: 'blocked', error: error.message }, elapsedMs());
@@ -93,7 +106,9 @@ async function send(webhook: WebhookRequest, dispatcher: Dispatcher): Promise<We
  * Reads at most MAX_RESPONSE_BYTES. The status line has already decided the
  * outcome, so a body that is too long or breaks off is cut, not an error.
  */
-async function readLimited(body: Dispatcher.ResponseData['body']): Promise<{ text: string; truncated: boolean }> {
+async function readLimited(
+  body: Dispatcher.ResponseData['body'],
+): Promise<{ text: string; truncated: boolean }> {
   const chunks: Buffer[] = [];
   let size = 0;
   let truncated = false;

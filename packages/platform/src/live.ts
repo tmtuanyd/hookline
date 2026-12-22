@@ -13,7 +13,11 @@ export type LiveNotice = z.infer<typeof liveNoticeSchema>;
 /** Postgres limits a NOTIFY payload to 8,000 bytes. An attempt is about 350. */
 const ATTEMPTS_PER_NOTICE = 15;
 
-export async function publishAttempts(bus: MessageBus, workspaceId: string, attempts: LaneAttempt[]): Promise<void> {
+export async function publishAttempts(
+  bus: MessageBus,
+  workspaceId: string,
+  attempts: LaneAttempt[],
+): Promise<void> {
   for (let start = 0; start < attempts.length; start += ATTEMPTS_PER_NOTICE) {
     const notice: LiveNotice = {
       workspaceId,
@@ -24,7 +28,11 @@ export async function publishAttempts(bus: MessageBus, workspaceId: string, atte
   }
 }
 
-export async function publishEndpointChange(bus: MessageBus, workspaceId: string, endpointId: string): Promise<void> {
+export async function publishEndpointChange(
+  bus: MessageBus,
+  workspaceId: string,
+  endpointId: string,
+): Promise<void> {
   const notice: LiveNotice = { workspaceId, attempts: [], changedEndpointId: endpointId };
   await bus.publish('live', JSON.stringify(notice));
 }

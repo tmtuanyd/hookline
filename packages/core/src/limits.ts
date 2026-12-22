@@ -11,7 +11,12 @@ export type PlanLimits = {
 
 export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
   demo: { eventQuota: 1_000, maxEndpoints: 10, maxApiKeys: 3, apiRate: { limit: 30, windowMs: 10_000 } },
-  standard: { eventQuota: null, maxEndpoints: 500, maxApiKeys: 50, apiRate: { limit: 20_000, windowMs: 10_000 } },
+  standard: {
+    eventQuota: null,
+    maxEndpoints: 500,
+    maxApiKeys: 50,
+    apiRate: { limit: 20_000, windowMs: 10_000 },
+  },
 };
 
 export const DEMO_WORKSPACE_TTL_MS = 2 * 60 * 60 * 1_000;

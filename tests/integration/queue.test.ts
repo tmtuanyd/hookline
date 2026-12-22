@@ -9,7 +9,14 @@ import {
   type Pool,
 } from '@hookline/platform';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { createEndpoint, createWorkspace, sendEvents, statusCounts, testPool, type TestWorkspace } from './support/fixtures.ts';
+import {
+  createEndpoint,
+  createWorkspace,
+  sendEvents,
+  statusCounts,
+  testPool,
+  type TestWorkspace,
+} from './support/fixtures.ts';
 
 const SUCCESS: AttemptResult = { outcome: 'succeeded', statusCode: 200, retryAfterMs: null };
 const FAILURE: AttemptResult = { outcome: 'http_error', statusCode: 500, retryAfterMs: null };
@@ -35,7 +42,8 @@ beforeEach(async () => {
 
 const claim = (from: Pool = pool, capacity = 50, workerId = 'w1'): Promise<DeliveryJob[]> =>
   claimDeliveries(from, { workerId, capacity, leaseGraceMs: 1_000 });
-const makeDue = (): Promise<unknown> => pool.query("update deliveries set next_attempt_at = now() where status = 'pending'");
+const makeDue = (): Promise<unknown> =>
+  pool.query("update deliveries set next_attempt_at = now() where status = 'pending'");
 const only = (jobs: DeliveryJob[]): DeliveryJob => {
   expect(jobs).toHaveLength(1);
   return jobs[0] as DeliveryJob;
@@ -43,7 +51,9 @@ const only = (jobs: DeliveryJob[]): DeliveryJob => {
 
 describe('claiming', () => {
   it('never hands one delivery to two workers', async () => {
-    const endpoints = await Promise.all(Array.from({ length: 6 }, () => createEndpoint(pool, workspace.workspaceId)));
+    const endpoints = await Promise.all(
+      Array.from({ length: 6 }, () => createEndpoint(pool, workspace.workspaceId)),
+    );
     await sendEvents(pool, workspace, 40);
     const claimed: string[] = [];
     const drain = async (workerId: string): Promise<void> => {
@@ -85,7 +95,9 @@ describe('claiming', () => {
 
 describe('leases', () => {
   const expireLeases = (): Promise<unknown> =>
-    pool.query("update deliveries set lease_expires_at = now() - interval '1 second' where status = 'delivering'");
+    pool.query(
+      "update deliveries set lease_expires_at = now() - interval '1 second' where status = 'delivering'",
+    );
 
   it('gives an abandoned delivery to the next worker and keeps the lost attempt visible', async () => {
     await createEndpoint(pool, workspace.workspaceId);
@@ -133,7 +145,8 @@ describe('circuit breaker', () => {
   it('holds back a failing endpoint without spending its attempts, while others continue', async () => {
     const bad = await createEndpoint(pool, workspace.workspaceId);
     await sendEvents(pool, workspace, 20);
-    for (const job of await claim(pool, breaker.failureThreshold)) await completeAttempt(pool, job, FAILURE, LOG);
+    for (const job of await claim(pool, breaker.failureThreshold))
+      await completeAttempt(pool, job, FAILURE, LOG);
 
     const good = await createEndpoint(pool, workspace.workspaceId);
     await sendEvents(pool, workspace, 3);
@@ -150,8 +163,11 @@ describe('circuit breaker', () => {
   it('sends one probe after the cool-down and opens the way again when it succeeds', async () => {
     const endpoint = await createEndpoint(pool, workspace.workspaceId);
     await sendEvents(pool, workspace, 20);
-    for (const job of await claim(pool, breaker.failureThreshold)) await completeAttempt(pool, job, FAILURE, LOG);
-    await pool.query("update endpoints set open_until = now() - interval '1 second' where id = $1", [endpoint.id]);
+    for (const job of await claim(pool, breaker.failureThreshold))
+      await completeAttempt(pool, job, FAILURE, LOG);
+    await pool.query("update endpoints set open_until = now() - interval '1 second' where id = $1", [
+      endpoint.id,
+    ]);
 
     const probe = only(await claim());
     expect(await claim()).toEqual([]);
@@ -193,10 +209,14 @@ it('stores the whole life of a delivery that never succeeds', async () => {
   await sendEvents(pool, workspace, 1);
   for (let i = 0; i < DELIVERY_POLICIES.standard.maxAttempts; i += 1) {
     await makeDue();
-    await pool.query("update endpoints set open_until = now() - interval '1 second' where breaker_state = 'open'");
+    await pool.query(
+      "update endpoints set open_until = now() - interval '1 second' where breaker_state = 'open'",
+    );
     await completeAttempt(pool, only(await claim()), FAILURE, LOG);
   }
-  const { rows } = await pool.query('select status, dead_reason, attempt_count, attempts_left from deliveries');
+  const { rows } = await pool.query(
+    'select status, dead_reason, attempt_count, attempts_left from deliveries',
+  );
   expect(rows).toEqual([{ status: 'dead', dead_reason: 'exhausted', attempt_count: 10, attempts_left: 0 }]);
   const last = await pool.query('select retry_at from attempts order by number desc limit 1');
   expect(last.rows).toEqual([{ retry_at: null }]);

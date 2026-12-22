@@ -44,7 +44,11 @@ afterAll(async () => {
 });
 
 const attemptsOf = async (): Promise<{ number: number; outcome: string }[]> =>
-  (await pool.query<{ number: number; outcome: string }>('select number, outcome from attempts order by number')).rows;
+  (
+    await pool.query<{ number: number; outcome: string }>(
+      'select number, outcome from attempts order by number',
+    )
+  ).rows;
 
 describe('a worker that is killed during a delivery', () => {
   it('loses nothing: another worker sends the event again with the same webhook-id', async () => {
@@ -59,7 +63,10 @@ describe('a worker that is killed during a delivery', () => {
 
     receiver.handler = (_, response) => response.writeHead(200).end();
     await startWorker();
-    await waitFor('the second attempt', async () => (await statusCounts(pool, workspace.workspaceId))['succeeded'] === 1);
+    await waitFor(
+      'the second attempt',
+      async () => (await statusCounts(pool, workspace.workspaceId))['succeeded'] === 1,
+    );
 
     const requests = receiver.requestsFor(endpoint.id);
     expect(requests.map((request) => request.headers['webhook-id'])).toEqual([eventId, eventId]);
@@ -103,10 +110,15 @@ describe('a worker that is asked to stop', () => {
 });
 
 it('two workers send every event once when nothing fails', async () => {
-  const endpoints = await Promise.all(Array.from({ length: 4 }, () => createEndpoint(pool, workspace.workspaceId)));
+  const endpoints = await Promise.all(
+    Array.from({ length: 4 }, () => createEndpoint(pool, workspace.workspaceId)),
+  );
   await sendEvents(pool, workspace, 100);
   const pair = await Promise.all([startWorker(), startWorker()]);
-  await waitFor('all deliveries', async () => (await statusCounts(pool, workspace.workspaceId))['succeeded'] === 400);
+  await waitFor(
+    'all deliveries',
+    async () => (await statusCounts(pool, workspace.workspaceId))['succeeded'] === 400,
+  );
 
   for (const endpoint of endpoints) {
     const ids = receiver.requestsFor(endpoint.id).map((request) => request.headers['webhook-id']);

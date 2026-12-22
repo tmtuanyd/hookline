@@ -1,6 +1,11 @@
 import type { LookupAddress } from 'node:dns';
 import { describe, expect, it } from 'vitest';
-import { BlockedAddressError, createGuardedLookup, isPublicAddress, parseExternalUrl } from './address-policy.js';
+import {
+  BlockedAddressError,
+  createGuardedLookup,
+  isPublicAddress,
+  parseExternalUrl,
+} from './address-policy.js';
 
 describe('isPublicAddress', () => {
   it.each([

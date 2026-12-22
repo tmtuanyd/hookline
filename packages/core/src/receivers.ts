@@ -33,7 +33,12 @@ export function planReceiverReply(options: {
         ? { kind: 'reply', statusCode: 503, delayMs: between(10, 40), error: 'deploy in progress' }
         : { kind: 'reply', statusCode: 200, delayMs: between(30, 160), error: null };
     case 'failing':
-      return { kind: 'reply', statusCode: 500, delayMs: between(15, 70), error: 'relation "ledger_entries" does not exist' };
+      return {
+        kind: 'reply',
+        statusCode: 500,
+        delayMs: between(15, 70),
+        error: 'relation "ledger_entries" does not exist',
+      };
     case 'timeout':
       return { kind: 'hang' };
   }

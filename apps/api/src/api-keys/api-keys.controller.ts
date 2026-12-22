@@ -1,4 +1,10 @@
-import { apiKeyListSchema, createApiKeySchema, createdApiKeySchema, type ApiKey, type CreatedApiKey } from '@hookline/core';
+import {
+  apiKeyListSchema,
+  createApiKeySchema,
+  createdApiKeySchema,
+  type ApiKey,
+  type CreatedApiKey,
+} from '@hookline/core';
 import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { Access } from '../auth/auth.guard.js';
 import { Scope, type WorkspaceScope } from '../auth/caller.js';

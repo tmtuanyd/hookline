@@ -1,5 +1,5 @@
 import { decideRateLimit, type RateLimit } from '@hookline/core';
-import { Redis } from 'ioredis';
+import { type Redis } from 'ioredis';
 import type { Logger } from './logger.js';
 
 export type RateLimitResult = { allowed: true; remaining: number } | { allowed: false; retryAfterMs: number };
