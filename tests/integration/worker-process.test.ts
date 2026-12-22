@@ -113,8 +113,10 @@ it('two workers send every event once when nothing fails', async () => {
   const endpoints = await Promise.all(
     Array.from({ length: 4 }, () => createEndpoint(pool, workspace.workspaceId)),
   );
-  await sendEvents(pool, workspace, 100);
+  // Slow enough that one worker cannot finish everything before the other has started.
+  receiver.handler = (_, response) => void setTimeout(() => response.writeHead(200).end(), 20);
   const pair = await Promise.all([startWorker(), startWorker()]);
+  await sendEvents(pool, workspace, 100);
   await waitFor(
     'all deliveries',
     async () => (await statusCounts(pool, workspace.workspaceId))['succeeded'] === 400,
