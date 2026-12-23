@@ -4,6 +4,8 @@ Webhook delivery that keeps trying until it lands, and shows every attempt.
 
 Send one event. Hookline signs it, delivers it to each subscribed endpoint, retries with growing waits, pauses endpoints that are down, and keeps what failed so you can replay it.
 
+**Live demo: <https://hookline-w30r.onrender.com>** (on a free server that sleeps when idle: the first visit can take a minute)
+
 ![The live board: one lane for each endpoint, with arcs between a failed attempt and the next one](docs/board.png)
 
 This is a personal project. It has no customers. The traffic in the demo and in these screenshots is simulated and marked as such in the app.
@@ -68,7 +70,7 @@ On one laptop, everything over loopback: 200 events a second to two endpoints re
 
 ## Known limits
 
-The [Terraform](infra) is written and statically checked, but was never planned or applied, and nothing is deployed. Events are kept for ever, there are no user accounts, and there is no metrics endpoint. [The full list](docs/quality.md#known-limits).
+The [Terraform](infra) is written and statically checked, but was never planned or applied. The demo runs on Render from [render.yaml](render.yaml), with the API and the worker in one service. Events are kept for ever, there are no user accounts, and there is no metrics endpoint. [The full list](docs/quality.md#known-limits).
 
 ## Configuration
 

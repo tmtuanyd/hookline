@@ -31,7 +31,7 @@ services:
       # The test receivers are part of the API in this same service.
       - key: RECEIVER_BASE_URL
         value: http://127.0.0.1:10000
-      # Cloudflare stands in front of Render and overwrites this header with the visitor's address.
-      # Listing Cloudflare and all private networks in TRUSTED_PROXIES did not tell visitors apart.
+      # Cloudflare stands in front of Render, sets this header to the visitor's address and refuses
+      # requests that bring their own. TRUSTED_PROXIES would need an up-to-date list of its addresses.
       - key: CLIENT_ADDRESS_HEADER
         value: cf-connecting-ip

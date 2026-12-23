@@ -96,8 +96,9 @@ What an attacker could try, and what stands in the way:
 
 ## Known limits
 
-**Never deployed**
+**Deployment**
 
+- The public demo is one free Render service with a Neon database and without Redis. It sleeps after 15 minutes without visitors, and nothing is delivered while it sleeps.
 - The Docker images have only run in CI, which starts the Compose setup and waits for one delivery. The browser tests run against the production build outside containers.
 - The Terraform passes `validate`. It was never planned against an account or applied.
 
