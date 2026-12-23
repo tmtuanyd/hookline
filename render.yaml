@@ -7,7 +7,8 @@ services:
     runtime: node
     plan: free
     region: virginia
-    buildCommand: npm ci --include=dev && npm run build
+    # The memory limit below is for running. The build needs more.
+    buildCommand: export NODE_OPTIONS= && npm ci --include=dev && npm run build
     startCommand: node scripts/stack.ts
     healthCheckPath: /readyz
     envVars:
