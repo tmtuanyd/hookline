@@ -20,13 +20,13 @@
   --line-strong: light-dark(#a9bfc8, #44636f);
   --ink: light-dark(#10262f, #e3eff2);
   --ink-2: light-dark(#48606a, #9db6bf);
-  --sea: light-dark(#3d95c6, #54a5d0);
-  --sea-text: light-dark(#1f6f9c, #8cc9ea);
+  --sea: light-dark(#3a91c2, #54a5d0);
+  --sea-text: light-dark(#1e6c98, #8cc9ea);
   --flare: light-dark(#d9480f, #f0763f);
   --flare-text: light-dark(#b23a0c, #ff9466);
   --flare-wash: light-dark(#fdeee7, #3a2720);
   --magenta: light-dark(#a3125f, #c63a86);
-  --magenta-hover: light-dark(#870c4d, #d8509a);
+  --magenta-hover: light-dark(#870c4d, #ad2d73);
   --magenta-text: light-dark(#a3125f, #f39ac9);
   --magenta-wash: light-dark(#f9e8f1, #37223a);
   --on-magenta: #ffffff;
@@ -34,7 +34,7 @@
   --shadow-float:
     0 1px 2px light-dark(rgb(16 38 47 / 0.08), rgb(0 0 0 / 0.4)),
     0 14px 36px -8px light-dark(rgb(16 38 47 / 0.24), rgb(0 0 0 / 0.6));
-  --code-key: light-dark(#1f6f9c, #8cc9ea);
+  --code-key: light-dark(#1e6c98, #8cc9ea);
   --code-string: light-dark(#48606a, #b9ccd3);
   --code-number: light-dark(#a3125f, #f39ac9);
   --code-literal: light-dark(#b23a0c, #ff9466);

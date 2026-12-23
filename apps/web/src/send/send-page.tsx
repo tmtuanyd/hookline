@@ -1,5 +1,5 @@
 import { eventTypeSchema, type EventReceipt } from '@hookline/core';
-import { useMutation, useQueries, useQuery } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type ReactNode } from 'react';
 import { api } from '../api/client.ts';
 import { queries } from '../api/queries.ts';
@@ -24,7 +24,12 @@ export function SendPage(): ReactNode {
   const [type, setType] = useState(FIRST_TYPE);
   const [data, setData] = useState(() => formatSample(FIRST_TYPE));
   const [snippet, setSnippet] = useState<SnippetName>('curl');
-  const send = useMutation({ mutationFn: api.sendEvent });
+  const client = useQueryClient();
+  const send = useMutation({
+    mutationFn: api.sendEvent,
+    // The footer shows how much of the quota is used.
+    onSettled: () => void client.invalidateQueries({ queryKey: queries.workspace.queryKey }),
+  });
 
   const typeError = eventTypeSchema.safeParse(type).error?.issues[0]?.message ?? null;
   const parsed = parseData(data);

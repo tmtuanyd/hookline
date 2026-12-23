@@ -24,6 +24,9 @@ test('a visitor sends an event, reads its request and replays a dead letter', as
   const nav = page.getByRole('navigation', { name: 'Main' });
   await nav.getByRole('link', { name: /Send/ }).click();
   await page.getByRole('button', { name: 'Send the event' }).click();
+  await expect(page.getByRole('heading', { name: /^Accepted for/ })).toBeVisible();
+  // Sooner than the next regular refresh, which comes every five seconds.
+  await expect(page.getByText('You have sent 1 of 1,000 events')).toBeVisible({ timeout: 1_000 });
   const receipt = page.getByRole('button', { name: /Billing ledger.*Delivered/ });
   await expect(receipt).toBeVisible({ timeout: 15_000 });
   await receipt.click();
