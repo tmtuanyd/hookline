@@ -1,0 +1,49 @@
+.line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  /* The hooks rise above the marks. This puts the marks on the line of the text. */
+  margin-top: -10px;
+}
+
+.more {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.hook {
+  fill: none;
+  stroke: var(--magenta);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.hook[data-planned] {
+  stroke-dasharray: 3 3;
+}
+
+.ok {
+  fill: var(--sea);
+}
+
+.failed {
+  fill: var(--flare);
+}
+
+.failed[data-outcome='lost'] {
+  fill: none;
+  stroke: var(--flare);
+  stroke-dasharray: 2 2;
+}
+
+.flight {
+  fill: var(--shoal);
+  stroke: var(--sea);
+  stroke-width: 1.5;
+}
+
+.planned {
+  fill: none;
+  stroke: var(--magenta);
+  stroke-width: 1.5;
+}

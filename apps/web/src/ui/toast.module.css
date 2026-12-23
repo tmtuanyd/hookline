@@ -1,0 +1,40 @@
+.region {
+  position: fixed;
+  inset: auto 0 24px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  justify-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.region:popover-open {
+  display: grid;
+}
+
+.toast {
+  max-width: min(480px, calc(100vw - 32px));
+  padding: 10px 16px;
+  border-radius: var(--radius-m);
+  background: var(--ink);
+  color: var(--water);
+  font-size: var(--text-s);
+  font-weight: 540;
+  box-shadow: var(--shadow-float);
+  animation: rise var(--smooth) var(--ease);
+}
+
+.toast[data-tone='failed'] {
+  border-left: 4px solid var(--flare);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

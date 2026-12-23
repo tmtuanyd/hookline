@@ -1,0 +1,41 @@
+.list {
+  position: relative;
+}
+
+.item {
+  position: absolute;
+  inset: 0 0 auto;
+  border-top: 1px solid var(--line);
+}
+
+.item[data-selectable] {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  padding-left: 12px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--magenta);
+  cursor: pointer;
+}
+
+.check input:disabled {
+  cursor: default;
+}
+
+.end {
+  min-height: 52px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}

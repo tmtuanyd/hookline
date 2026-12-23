@@ -1,0 +1,115 @@
+.scroller {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.timeline {
+  position: relative;
+}
+
+.hooks {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.hooks path {
+  fill: none;
+  stroke: var(--magenta);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.hooks [data-planned] path {
+  stroke-dasharray: 5 5;
+}
+
+.hooks text {
+  fill: var(--magenta-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.stop,
+.planned {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  width: 52px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -12px);
+}
+
+.stop i,
+.planned i {
+  display: grid;
+  height: 24px;
+  place-items: center;
+}
+
+.stop i::before {
+  content: '';
+  width: 10px;
+  height: 20px;
+  border-radius: 2px;
+  background: var(--flare);
+  transition: transform var(--quick) var(--ease);
+}
+
+.stop[data-outcome='succeeded'] i::before {
+  width: 22px;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--sea);
+}
+
+.stop[data-outcome='in_flight'] i::before {
+  width: 22px;
+  height: 12px;
+  border: 1.5px solid var(--sea);
+  border-radius: 6px;
+  background: var(--shoal);
+}
+
+.stop[data-outcome='lost'] i::before {
+  border: 1.5px dashed var(--flare);
+  background: none;
+}
+
+.stop small,
+.planned small {
+  padding: 0 6px;
+  border-radius: var(--radius-s);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.stop:hover i::before {
+  transform: scale(1.15);
+}
+
+.stop:hover small {
+  color: var(--ink);
+}
+
+.stop[aria-selected='true'] small {
+  background: var(--ink);
+  color: var(--water);
+  font-weight: 600;
+}
+
+.planned i::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--magenta);
+  border-radius: 50%;
+}

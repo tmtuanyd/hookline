@@ -1,0 +1,486 @@
+.board {
+  --columns: minmax(190px, 236px) minmax(0, 1fr) repeat(4, 62px);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 18px 20px 14px;
+}
+
+.controls h1 {
+  margin-right: 6px;
+}
+
+.windows {
+  display: flex;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--water);
+}
+
+.windows span {
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  font-weight: 560;
+  cursor: pointer;
+  transition:
+    background-color var(--quick),
+    color var(--quick);
+}
+
+.windows span:hover {
+  color: var(--ink);
+}
+
+.windows input {
+  position: absolute;
+  opacity: 0;
+}
+
+.windows input:checked + span {
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.windows input:focus-visible + span {
+  outline: 2px solid var(--magenta-text);
+}
+
+.connection {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.connection[data-status='reconnecting'] {
+  color: var(--flare-text);
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  margin-left: auto;
+  font-size: var(--text-s);
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+}
+
+.switch i {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--line-strong);
+  transition: background-color var(--quick);
+}
+
+.switch i::after {
+  content: '';
+  position: absolute;
+  inset: 3px auto auto 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: transform var(--quick) var(--ease);
+}
+
+.switch input:checked + i {
+  background: var(--ink);
+}
+
+.switch input:checked + i::after {
+  transform: translateX(14px);
+}
+
+.switch input:focus-visible + i {
+  outline: 2px solid var(--magenta-text);
+  outline-offset: 2px;
+}
+
+/* Grid ------------------------------------------------------------------- */
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns: var(--columns);
+  align-items: center;
+}
+
+.head {
+  padding: 0 12px 6px 0;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.head abbr {
+  text-align: right;
+  text-decoration: none;
+  cursor: help;
+}
+
+.ruler {
+  position: relative;
+  height: 18px;
+}
+
+.ruler > * {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.ruler [data-edge] {
+  transform: none;
+}
+
+.ruler [data-end] {
+  right: 6px;
+  transform: none;
+}
+
+.ruler strong {
+  color: var(--ink);
+  font-weight: 640;
+}
+
+.rows {
+  transition: opacity var(--smooth);
+}
+
+.rows[data-stale] {
+  opacity: 0.55;
+}
+
+.row {
+  padding-right: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.row[data-disabled] .plot,
+.row[data-disabled] .stats {
+  opacity: 0.45;
+}
+
+.label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1px 8px;
+  padding: 0 12px 0 20px;
+}
+
+.label strong {
+  font-weight: 640;
+}
+
+.name {
+  overflow: hidden;
+  font-weight: 600;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name:hover {
+  text-decoration: underline;
+}
+
+.detail {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stats {
+  display: contents;
+}
+
+.stats dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.stats dd {
+  text-align: right;
+  font-size: var(--text-s);
+  font-stretch: 88%;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stats [data-worrying] dd {
+  color: var(--flare-text);
+  font-weight: 640;
+}
+
+/* Plots ------------------------------------------------------------------ */
+
+.plot {
+  min-width: 0;
+}
+
+.lane {
+  position: relative;
+  overflow: hidden;
+  outline-offset: -2px;
+}
+
+.lane[data-has-target] {
+  overflow: visible;
+  /* Lets the tooltip leave the lane without letting marks do the same. */
+  z-index: 2;
+  cursor: pointer;
+  clip-path: inset(-120px 0);
+}
+
+.layer,
+.flightWindow {
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+
+.layer {
+  width: 1px;
+  will-change: transform;
+}
+
+.flightWindow {
+  overflow: hidden;
+  border-right: 1px solid var(--line-strong);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mark {
+  fill: var(--flare);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  paint-order: stroke;
+}
+
+.mark[data-outcome='succeeded'] {
+  fill: var(--sea);
+}
+
+.mark[data-outcome='lost'] {
+  fill: var(--surface);
+  stroke: var(--flare);
+  stroke-dasharray: 2 2;
+}
+
+.mark[data-active] {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.flight {
+  fill: var(--shoal);
+  stroke: var(--sea);
+  stroke-width: 1.5;
+}
+
+.hook path {
+  fill: none;
+  stroke: var(--magenta);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.hook circle {
+  fill: var(--surface);
+  stroke: var(--magenta);
+  stroke-width: 1.75;
+}
+
+.hook[data-scheduled] path {
+  stroke-dasharray: 4 4;
+}
+
+.hook[data-active] path {
+  stroke-width: 2.75;
+  opacity: 1;
+}
+
+.held,
+.heldKey {
+  background: repeating-linear-gradient(-55deg, var(--hatch) 0 1.5px, transparent 1.5px 7px);
+}
+
+.held {
+  position: absolute;
+  inset-block: 0;
+  border-right: 1.5px solid var(--line-strong);
+}
+
+.bar rect {
+  transition:
+    y var(--smooth) var(--ease),
+    height var(--smooth) var(--ease);
+}
+
+.bar [data-kind='ok'] {
+  fill: var(--sea);
+}
+
+.bar [data-kind='failed'] {
+  fill: var(--flare);
+}
+
+.crosshair {
+  position: absolute;
+  inset-block: 0;
+  background: var(--shoal);
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 12px;
+  border-radius: var(--radius-m);
+  background: var(--ink);
+  color: var(--water);
+  font-size: var(--text-xs);
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+
+.tooltip[data-side='left'] {
+  transform: translate(calc(-100% - 14px), -50%);
+}
+
+.tooltip[data-side='right'] {
+  transform: translate(14px, -50%);
+}
+
+.tooltip strong {
+  font-size: var(--text-s);
+}
+
+.notice {
+  padding: 32px 20px;
+  color: var(--ink-2);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.heldKey {
+  width: 22px;
+  height: 14px;
+  border-right: 1.5px solid var(--line-strong);
+}
+
+@media (max-width: 1080px) {
+  .board {
+    --columns: minmax(170px, 210px) minmax(0, 1fr) repeat(2, 62px);
+  }
+
+  .head abbr:nth-of-type(2),
+  .head abbr:nth-of-type(4),
+  .stats [data-name='p50'],
+  .stats [data-name='p99'] {
+    display: none;
+  }
+}
+
+/* On a phone the label and its numbers stand above a full-width lane. */
+@media (max-width: 720px) {
+  .controls {
+    padding: 16px;
+  }
+
+  .switch {
+    margin-left: 0;
+  }
+
+  .head {
+    display: block;
+    padding: 0;
+  }
+
+  .head > span,
+  .head abbr {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding-right: 0;
+  }
+
+  .label {
+    padding: 10px 8px 4px 16px;
+  }
+
+  .plot {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .stats > div {
+    padding: 10px 16px 4px 4px;
+  }
+
+  .stats dt {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--ink-2);
+    font-size: 0.6875rem;
+    text-align: right;
+  }
+
+  .legend {
+    padding-inline: 16px;
+  }
+}

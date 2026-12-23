@@ -13,6 +13,7 @@
     "scripts",
     "tests",
     "*.config.ts",
+    "apps/web/vite.config.ts",
     "packages/*/src/**/*.test.ts",
     "apps/api/src/**/*.test.ts",
     "apps/worker/src/**/*.test.ts"

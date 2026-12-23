@@ -1,0 +1,137 @@
+.page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 0;
+}
+
+.brand {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.0625rem;
+  font-stretch: 118%;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.bar a {
+  font-size: var(--text-s);
+  font-weight: 560;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  align-items: end;
+  gap: 24px 64px;
+  padding: clamp(36px, 7vh, 88px) 0 0;
+}
+
+.hero h1 {
+  max-width: 13ch;
+  font-size: clamp(2.5rem, 1.2rem + 5.4vw, 5.25rem);
+  font-stretch: 122%;
+  font-weight: 720;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.lead {
+  display: grid;
+  gap: 18px;
+}
+
+.lead p {
+  font-size: var(--text-l);
+  line-height: 1.5;
+}
+
+.lead small,
+.figure figcaption {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.figure {
+  margin: clamp(28px, 5vh, 56px) 0 0;
+}
+
+.figure figcaption {
+  margin-top: 14px;
+}
+
+.try,
+.promise {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 20px 64px;
+  margin-top: clamp(56px, 10vh, 112px);
+}
+
+.try h2,
+.promise h2 {
+  font-size: var(--text-xl);
+}
+
+.try ol {
+  display: grid;
+  gap: 18px;
+  counter-reset: step;
+}
+
+.try li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  max-width: 68ch;
+  color: var(--ink-2);
+  counter-increment: step;
+}
+
+.try li {
+  display: block;
+  position: relative;
+  padding-left: 36px;
+}
+
+.try li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  color: var(--magenta-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.try strong,
+.promise strong {
+  color: var(--ink);
+}
+
+.promise p {
+  max-width: 68ch;
+  color: var(--ink-2);
+}
+
+.footer {
+  margin-top: clamp(56px, 10vh, 112px);
+  padding: 20px 0 32px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+@media (max-width: 860px) {
+  .hero,
+  .try,
+  .promise {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

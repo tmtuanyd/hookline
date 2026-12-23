@@ -1,0 +1,17 @@
+.start {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.button {
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: var(--text-m);
+  font-weight: 600;
+}
+
+.error {
+  color: var(--flare-text);
+  font-size: var(--text-s);
+}

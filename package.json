@@ -21,11 +21,12 @@
     "typecheck": "tsc --build && tsc -p tsconfig.tools.json && tsc -p apps/web",
     "test": "vitest run --project unit",
     "test:integration": "tsc --build && vitest run --project integration",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:bundle": "node scripts/check-bundle.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.66.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "embedded-postgres": "^19.0.0-beta.20",

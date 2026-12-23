@@ -1,0 +1,4 @@
+.paused {
+  color: var(--flare-text);
+  font-variant-numeric: tabular-nums;
+}

@@ -113,9 +113,10 @@ it('two workers send every event once when nothing fails', async () => {
   const endpoints = await Promise.all(
     Array.from({ length: 4 }, () => createEndpoint(pool, workspace.workspaceId)),
   );
-  // Slow enough that one worker cannot finish everything before the other has started.
   receiver.handler = (_, response) => void setTimeout(() => response.writeHead(200).end(), 20);
-  const pair = await Promise.all([startWorker(), startWorker()]);
+  // The endpoints allow 20 requests at once. A worker with room for all of them could keep winning
+  // every slot, so each gets room for half: then neither can finish the work alone.
+  const pair = await Promise.all([1, 2].map(() => startWorker({ WORKER_CONCURRENCY: '10' })));
   await sendEvents(pool, workspace, 100);
   await waitFor(
     'all deliveries',
@@ -146,4 +147,18 @@ it('a receiver that hangs does not slow down the others', async () => {
   // Far below the 4 s timeout that every request to the other endpoint runs into.
   expect(Date.now() - startedAt).toBeLessThan(3_000);
   expect(receiver.requestsFor(hanging.id).length).toBeLessThanOrEqual(5);
+});
+
+it('calls no external address while the operator has not allowed it', async () => {
+  // Stored earlier, for example before the operator switched external endpoints off.
+  const { id } = await createEndpoint(pool, workspace.workspaceId);
+  await pool.query(
+    "update endpoints set receiver = null, external_url = 'https://127.0.0.1/' where id = $1",
+    [id],
+  );
+  await startWorker();
+  await sendEvents(pool, workspace, 1);
+  await waitFor('the refusal', async () => (await statusCounts(pool, workspace.workspaceId))['dead'] === 1);
+  const { rows } = await pool.query('select outcome, error from attempts');
+  expect(rows).toEqual([{ outcome: 'blocked', error: 'External endpoints are switched off on this server' }]);
 });

@@ -1,0 +1,55 @@
+.dialog {
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  overscroll-behavior: contain;
+  /* Focus moving backwards must not end up under a sticky header. */
+  scroll-padding-top: 96px;
+}
+
+.dialog::backdrop {
+  background: rgb(9 24 31 / 0.32);
+  animation: appear var(--smooth) var(--ease);
+}
+
+.box {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  border-radius: var(--radius-l);
+  animation: rise var(--smooth) var(--ease);
+}
+
+.box .content {
+  padding: 24px;
+}
+
+.sheet {
+  width: min(720px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  animation: slide var(--smooth) var(--ease);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(32px);
+    opacity: 0;
+  }
+}

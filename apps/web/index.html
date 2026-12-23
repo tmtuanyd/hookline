@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Hookline signs webhooks, delivers them, retries what fails and shows every attempt as it happens. Open a live workspace without signing up."
+    />
+    <meta name="theme-color" content="#edf3f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1e26" media="(prefers-color-scheme: dark)" />
+    <title>Hookline</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <!-- Applies the saved theme before the first paint. A file, because the CSP allows no inline scripts. -->
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

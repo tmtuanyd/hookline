@@ -1,0 +1,86 @@
+.row {
+  display: grid;
+  grid-template-columns: 148px minmax(140px, 1.2fr) minmax(110px, 1fr) minmax(170px, 1.2fr) 92px;
+  align-items: center;
+  gap: 0 16px;
+  height: 100%;
+  padding: 0 20px;
+  text-decoration: none;
+  font-size: var(--text-s);
+  outline-offset: -2px;
+  transition: background-color var(--quick);
+}
+
+.row:hover {
+  background: var(--shoal);
+}
+
+.row:active {
+  background: var(--line);
+}
+
+.event,
+.endpoint,
+.status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event {
+  font-weight: 600;
+}
+
+.endpoint,
+.time {
+  color: var(--ink-2);
+}
+
+.status {
+  font-variant-numeric: tabular-nums;
+}
+
+.status[data-status='dead'] {
+  color: var(--flare-text);
+}
+
+.status[data-status='pending'] {
+  color: var(--magenta-text);
+}
+
+.time {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .row {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 2px 12px;
+    padding: 0 16px;
+  }
+
+  .row > :first-child {
+    grid-area: 1 / 3;
+    justify-self: end;
+  }
+
+  .event {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+
+  .endpoint {
+    grid-area: 2 / 1;
+  }
+
+  .status {
+    grid-area: 2 / 2;
+  }
+
+  .time {
+    grid-area: 2 / 3;
+  }
+}

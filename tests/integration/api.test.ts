@@ -144,6 +144,32 @@ describe('secrets at rest', () => {
   });
 });
 
+it('keeps at most three secrets valid and changes nothing when a rotation is refused', async () => {
+  const { id } = await createEndpoint(pool, workspace.workspaceId);
+  const rotate = async (overlapSeconds: number): Promise<number> =>
+    (
+      await app.inject({
+        method: 'POST',
+        url: `/api/endpoints/${id}/rotate-secret`,
+        headers: { cookie: workspace.cookie },
+        payload: { overlapSeconds },
+      })
+    ).statusCode;
+  const secrets = async (): Promise<unknown[]> =>
+    (
+      await pool.query<{ id: string }>(
+        'select id, expires_at from endpoint_secrets where endpoint_id = $1 order by id',
+        [id],
+      )
+    ).rows;
+
+  expect([await rotate(3600), await rotate(3600)]).toEqual([200, 200]);
+  const before = await secrets();
+  expect(before).toHaveLength(3);
+  expect(await rotate(3600)).toBe(409);
+  expect(await secrets()).toEqual(before);
+});
+
 describe('tenant isolation', () => {
   /** Every route that takes an id, with a body that is valid for its owner. */
   const ROUTES: Record<string, { via: 'session' | 'api_key'; body?: object }> = {

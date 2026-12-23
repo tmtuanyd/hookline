@@ -1,0 +1,40 @@
+.inline {
+  grid-column: 1 / -1;
+  justify-self: start;
+  max-width: 100%;
+  min-height: 24px;
+  margin-left: -6px;
+  padding: 0 20px 0 6px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent linear-gradient(transparent, transparent);
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentcolor 50%),
+    linear-gradient(-45deg, transparent 50%, currentcolor 50%);
+  background-position:
+    right 10px center,
+    right 6px center;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.inline:hover {
+  background-color: var(--shoal);
+  color: var(--ink);
+}
+
+.inline option {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+@media (pointer: coarse) {
+  .inline {
+    min-height: 36px;
+  }
+}

@@ -1,0 +1,11 @@
+.form {
+  display: grid;
+  gap: 18px;
+}
+
+.actions {
+  display: flex;
+  justify-content: end;
+  gap: 8px;
+  margin-top: 4px;
+}

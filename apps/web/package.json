@@ -4,6 +4,9 @@
   "private": true,
   "license": "MIT",
   "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
   "dependencies": {
     "@fontsource-variable/mona-sans": "^5.3.1",
     "@fontsource/commit-mono": "^5.3.1",

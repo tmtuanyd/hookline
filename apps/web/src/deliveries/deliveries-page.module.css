@@ -1,0 +1,116 @@
+.page {
+  position: relative;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 18px 20px 16px;
+}
+
+.head p {
+  max-width: 60ch;
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+}
+
+.filters select {
+  width: auto;
+  max-width: 190px;
+}
+
+.actions {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  gap: 8px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.newer {
+  position: sticky;
+  z-index: 3;
+  top: 12px;
+  height: 0;
+  text-align: center;
+}
+
+.newer button {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 17px;
+  background: var(--ink);
+  color: var(--water);
+  font-size: var(--text-s);
+  font-weight: 560;
+  box-shadow: var(--shadow-float);
+  transform: translateY(-17px);
+  animation: drop var(--smooth) var(--ease);
+}
+
+.newer button:hover {
+  background: var(--ink-2);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+
+.skeleton i {
+  display: block;
+  height: 48px;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(var(--shoal), var(--shoal)) 20px center / 40% 10px no-repeat;
+  animation: breathe 1.4s ease-in-out infinite alternate;
+}
+
+.skeleton i:nth-child(even) {
+  background-size: 52% 10px;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 860px) {
+  .head {
+    padding: 16px;
+  }
+
+  .filters {
+    width: 100%;
+  }
+
+  .filters select {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    padding-left: 10px;
+    padding-right: 24px;
+    font-size: var(--text-s);
+  }
+
+  .actions {
+    padding-inline: 16px;
+  }
+}

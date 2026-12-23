@@ -1,0 +1,78 @@
+.specimen {
+  --beat: 420ms;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.level {
+  stroke: var(--line-strong);
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+.hook {
+  fill: none;
+  stroke: var(--magenta);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: draw calc(var(--beat) * 1.1) cubic-bezier(0.4, 0, 0.3, 1) backwards;
+  animation-delay: calc(var(--beat) * (var(--step) + 0.5));
+}
+
+.wait,
+.code {
+  font-size: 15px;
+  font-weight: 600;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.wait {
+  fill: var(--magenta-text);
+  animation: show 300ms backwards;
+  animation-delay: calc(var(--beat) * (var(--step) + 1));
+}
+
+.code {
+  fill: var(--ink-2);
+}
+
+.failed {
+  fill: var(--flare);
+}
+
+.landed {
+  fill: var(--sea);
+}
+
+.stop {
+  animation: show 200ms backwards;
+  animation-delay: calc(var(--beat) * (var(--step) + 0.4));
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The drawing shrinks on a phone, so its text has to grow against it. */
+@media (max-width: 720px) {
+  .wait,
+  .code {
+    font-size: 34px;
+  }
+
+  .hook {
+    stroke-width: 7;
+  }
+}

@@ -1,0 +1,89 @@
+.chart {
+  position: relative;
+  width: 100%;
+}
+
+.chart svg {
+  display: block;
+}
+
+.grid line {
+  stroke: var(--line);
+}
+
+.grid text,
+.time {
+  fill: var(--ink-2);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid text {
+  text-anchor: end;
+}
+
+.cursor {
+  stroke: var(--line-strong);
+}
+
+.series path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* One measure, so one hue. The typical value is the strongest line. */
+[data-series='p50'] {
+  --series: var(--ink);
+}
+
+[data-series='p95'] {
+  --series: var(--sea);
+}
+
+[data-series='p99'] {
+  --series: var(--ink-2);
+}
+
+.series path {
+  stroke: var(--series);
+}
+
+.series[data-series='p99'] path {
+  stroke-width: 1.25;
+}
+
+.series circle {
+  fill: var(--series);
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.key span::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 7px;
+  border-radius: 2px;
+  background: var(--series);
+  vertical-align: middle;
+}
+
+.key b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  color: var(--ink-2);
+}

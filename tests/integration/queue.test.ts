@@ -128,6 +128,16 @@ describe('leases', () => {
     expect(await statusCounts(pool, workspace.workspaceId)).toEqual({ succeeded: 1 });
   });
 
+  it('discards a late result even before anybody has taken the delivery again', async () => {
+    await createEndpoint(pool, workspace.workspaceId);
+    await sendEvents(pool, workspace, 1);
+    const stale = only(await claim());
+    await expireLeases();
+    await reapExpiredLeases(pool);
+    expect(await completeAttempt(pool, stale, SUCCESS, LOG)).toEqual({ recorded: false });
+    expect(await statusCounts(pool, workspace.workspaceId)).toEqual({ pending: 1 });
+  });
+
   it('stops retrying a delivery that keeps losing its worker', async () => {
     await createEndpoint(pool, workspace.workspaceId);
     await sendEvents(pool, workspace, 1);
@@ -139,6 +149,18 @@ describe('leases', () => {
     expect(await claim()).toEqual([]);
     expect(await statusCounts(pool, workspace.workspaceId)).toEqual({ dead: 1 });
   });
+});
+
+it('signs with the current secret first, then the ones that still overlap, and no expired one', async () => {
+  const { id } = await createEndpoint(pool, workspace.workspaceId);
+  await pool.query(
+    `insert into endpoint_secrets (id, endpoint_id, ciphertext, expires_at)
+     values ('sec_expired', $1, '', now() - interval '1 second'), ('sec_overlapping', $1, '', now() + interval '1 hour')`,
+    [id],
+  );
+  await sendEvents(pool, workspace, 1);
+  const ids = only(await claim()).sealedSecrets.map((secret) => secret.id);
+  expect(ids).toEqual([expect.not.stringMatching(/sec_(expired|overlapping)/), 'sec_overlapping']);
 });
 
 describe('circuit breaker', () => {

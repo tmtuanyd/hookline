@@ -1,0 +1,111 @@
+.view {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius-m);
+  background: var(--water);
+  font-size: var(--text-s);
+}
+
+.tools {
+  position: absolute;
+  z-index: 1;
+  inset: 4px 4px auto auto;
+  border-radius: var(--radius-m);
+  background: var(--water);
+}
+
+.lines,
+.plain {
+  margin: 0;
+  padding: 12px 0;
+  overflow-x: auto;
+}
+
+.plain {
+  padding-inline: 16px;
+  padding-right: 80px;
+  font-size: 0.92em;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 34px 18px 1fr;
+  line-height: 1.65;
+  /* A large payload has thousands of lines. Those out of view cost no layout or paint. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1.65em;
+}
+
+.line:hover {
+  background: var(--shoal);
+}
+
+.line code {
+  padding-right: 80px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.number {
+  text-align: right;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.8em;
+  line-height: 2.05;
+  opacity: 0.75;
+  user-select: none;
+}
+
+.fold {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+}
+
+.fold svg {
+  width: 9px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  transition: transform var(--quick);
+}
+
+.fold[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+.fold:hover {
+  color: var(--ink);
+}
+
+.summary {
+  color: var(--ink-2);
+  font-style: normal;
+}
+
+.line [data-kind='key'] {
+  color: var(--code-key);
+}
+
+.line [data-kind='string'] {
+  color: var(--code-string);
+}
+
+.line [data-kind='number'] {
+  color: var(--code-number);
+}
+
+.line [data-kind='literal'] {
+  color: var(--code-literal);
+}
+
+.line [data-kind='punctuation'] {
+  color: var(--ink-2);
+}
