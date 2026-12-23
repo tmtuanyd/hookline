@@ -118,6 +118,35 @@ describe('validation and errors', () => {
     expect(refused.length).toBeGreaterThanOrEqual(9);
     expect(Number(refused[0]?.headers['retry-after'])).toBeGreaterThan(0);
   });
+
+  describe('for each address', () => {
+    const remaining = async (api: NestFastifyApplication, headers: Record<string, string>) =>
+      (await api.inject({ method: 'POST', url: '/api/demo', headers })).headers['ratelimit-remaining'];
+
+    it('takes the address from the header that the host names', async () => {
+      const api = await startApi({ CLIENT_ADDRESS_HEADER: 'CF-Connecting-IP' });
+      try {
+        expect(await remaining(api, { 'cf-connecting-ip': '192.0.2.1' })).toBe('4');
+        expect(await remaining(api, { 'cf-connecting-ip': '2001:db8::1' })).toBe('4');
+        expect(await remaining(api, { 'cf-connecting-ip': '192.0.2.1' })).toBe('3');
+        // Without a usable address all share the budget of the connection.
+        expect(await remaining(api, { 'cf-connecting-ip': 'unknown' })).toBe('4');
+        expect(await remaining(api, {})).toBe('3');
+      } finally {
+        await api.close();
+      }
+    });
+
+    it('ignores the header unless it is configured', async () => {
+      const api = await startApi();
+      try {
+        expect(await remaining(api, { 'cf-connecting-ip': '192.0.2.1' })).toBe('4');
+        expect(await remaining(api, { 'cf-connecting-ip': '192.0.2.2' })).toBe('3');
+      } finally {
+        await api.close();
+      }
+    });
+  });
 });
 
 describe('secrets at rest', () => {

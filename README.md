@@ -79,6 +79,7 @@ The [Terraform](infra) is written and statically checked, but was never planned 
 | `REDIS_URL`                   | with several API instances | Shared rate limits and live messages                                     |
 | `RECEIVER_BASE_URL`           | in a deployment, worker    | Where the worker finds the API's test receivers                          |
 | `TRUSTED_PROXIES`             | behind a proxy, API        | Addresses that may name the client, or all visitors share one rate limit |
+| `CLIENT_ADDRESS_HEADER`       | instead of the line above  | A header that the host always overwrites with the client's address       |
 | `ALLOW_EXTERNAL_ENDPOINTS`    | no, default `false`        | Lets workspaces deliver to their own https addresses                     |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | no                         | Where traces go                                                          |
 

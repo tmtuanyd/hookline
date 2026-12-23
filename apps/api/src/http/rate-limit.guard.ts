@@ -1,8 +1,10 @@
+import { isIP } from 'node:net';
 import { type RateLimit } from '@hookline/core';
 import { RateLimiter } from '@hookline/platform';
-import { Injectable, SetMetadata, type CanActivate, type ExecutionContext } from '@nestjs/common';
+import { Inject, Injectable, SetMetadata, type CanActivate, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { API_CONFIG, type ApiConfig } from '../config.js';
 import { ApiException } from './api-exception.js';
 
 const PER_ADDRESS_LIMIT = 'hookline:per-address-limit';
@@ -19,6 +21,7 @@ export class RateLimitGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly rateLimiter: RateLimiter,
+    @Inject(API_CONFIG) private readonly config: ApiConfig,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -41,6 +44,12 @@ export class RateLimitGuard implements CanActivate {
     if (caller?.kind === 'api_key') return { key: `key:${caller.apiKeyId}`, rate: caller.rate };
     const perAddress = this.reflector.get<RateLimit | undefined>(PER_ADDRESS_LIMIT, context.getHandler());
     if (perAddress === undefined) return null;
-    return { key: `ip:${context.getHandler().name}:${request.ip}`, rate: perAddress };
+    return { key: `ip:${context.getHandler().name}:${this.#addressOf(request)}`, rate: perAddress };
+  }
+
+  #addressOf(request: FastifyRequest): string {
+    const { CLIENT_ADDRESS_HEADER: name } = this.config;
+    const named = name === undefined ? undefined : request.headers[name];
+    return typeof named === 'string' && isIP(named) !== 0 ? named : request.ip;
   }
 }
