@@ -21,7 +21,7 @@ npm run build && npm start     # http://localhost:4117
 
 `npm run dev` reloads on changes, at <http://localhost:4107>. Tests: `npm test`, `npm run test:integration`, `npm run test:e2e` (after a build).
 
-`compose.yaml` runs the same with Redis and two workers. The images have not been built yet, see [known limits](docs/quality.md#known-limits).
+`compose.yaml` runs the same with Redis and two workers. CI starts this setup on every push and waits for a delivery.
 
 ## What it does
 
@@ -68,7 +68,7 @@ On one laptop, everything over loopback: 200 events a second to two endpoints re
 
 ## Known limits
 
-The images, the CI workflow and the [Terraform](infra) are written and statically checked, but never run. Events are kept for ever, there are no user accounts, and there is no metrics endpoint. [The full list](docs/quality.md#known-limits).
+The [Terraform](infra) is written and statically checked, but was never planned or applied, and nothing is deployed. Events are kept for ever, there are no user accounts, and there is no metrics endpoint. [The full list](docs/quality.md#known-limits).
 
 ## Configuration
 

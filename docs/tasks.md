@@ -68,7 +68,7 @@ The work as it was cut, with its real status. **Done** means the acceptance crit
 
 **Goal:** the same two images run locally, in CI and on AWS.
 **Accepted when:** the images build and pass the browser tests · CI is green · the Terraform plan is reviewed and applied.
-**Verified by:** `docker compose config`, `terraform validate`, and the Dockerfile's steps run by hand. **Status:** partly. Written and statically checked only. No image was built, CI has not run, nothing was deployed.
+**Verified by:** CI, which starts the Compose setup and waits for a delivery, and `terraform validate`. **Status:** partly. The browser tests do not run against the images, and nothing was planned or deployed on AWS.
 
 ## Frontend
 

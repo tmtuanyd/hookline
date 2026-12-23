@@ -96,11 +96,10 @@ What an attacker could try, and what stands in the way:
 
 ## Known limits
 
-**Never run**
+**Never deployed**
 
-- The Docker images were not built. The steps of the Dockerfile were run by hand on macOS, and the browser tests passed there.
+- The Docker images have only run in CI, which starts the Compose setup and waits for one delivery. The browser tests run against the production build outside containers.
 - The Terraform passes `validate`. It was never planned against an account or applied.
-- The CI workflow has not run yet.
 
 **Delivery**
 

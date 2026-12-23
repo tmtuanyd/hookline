@@ -120,7 +120,7 @@ On screen, marks are placed once and their layer moves with a single linear anim
 
 ## Deployment
 
-[`Dockerfile`](../Dockerfile) builds two images, [`compose.yaml`](../compose.yaml) runs everything on one machine, and [`infra/`](../infra) describes a small AWS setup in Terraform. The images were never built and the Terraform was never applied. See [known limits](quality.md#known-limits).
+[`Dockerfile`](../Dockerfile) builds two images, [`compose.yaml`](../compose.yaml) runs everything on one machine, and [`infra/`](../infra) describes a small AWS setup in Terraform. CI builds and starts the images. The Terraform was never applied. See [known limits](quality.md#known-limits).
 
 ```mermaid
 flowchart LR
