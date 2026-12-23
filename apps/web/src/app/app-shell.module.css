@@ -63,8 +63,11 @@
 
 .main {
   display: grid;
+  align-content: start;
   gap: 16px;
   max-width: 1480px;
+  /* Keeps the footer below the fold while a page loads. Otherwise it jumps down when the content arrives. */
+  min-height: calc(100dvh - 60px);
   margin: 0 auto;
   padding: 4px var(--gutter) 0;
   outline: none;

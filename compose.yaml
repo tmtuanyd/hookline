@@ -1,0 +1,50 @@
+# Everything Hookline needs, with Redis and two workers:
+#   echo "ENCRYPTION_KEY=$(openssl rand -base64 32)" > .env
+#   docker compose up --build
+x-app: &app
+  environment: &env
+    DATABASE_URL: postgres://hookline:hookline@postgres:5432/hookline
+    REDIS_URL: redis://redis:6379
+    ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Create one with openssl rand -base64 32}
+    RECEIVER_BASE_URL: http://api:4117
+    # This setup serves plain HTTP on localhost. Keep the default (true) behind HTTPS.
+    COOKIE_SECURE: 'false'
+    OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment: { POSTGRES_USER: hookline, POSTGRES_PASSWORD: hookline, POSTGRES_DB: hookline }
+    volumes: ['postgres:/var/lib/postgresql']
+    healthcheck: { test: ['CMD-SHELL', 'pg_isready -U hookline'], interval: 2s, retries: 30 }
+
+  redis:
+    image: redis:8-alpine
+    healthcheck: { test: ['CMD', 'redis-cli', 'ping'], interval: 2s, retries: 30 }
+
+  migrate:
+    <<: *app
+    build: { context: ., target: worker }
+    command: ['node', 'packages/platform/dist/migrate.js']
+    depends_on: { postgres: { condition: service_healthy } }
+
+  api:
+    <<: *app
+    build: { context: ., target: api }
+    ports: ['127.0.0.1:4117:4117']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *app
+    build: { context: ., target: worker }
+    deploy: { replicas: 2 }
+    # Longer than SHUTDOWN_GRACE_MS, so requests in progress can finish.
+    stop_grace_period: 30s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+volumes:
+  postgres:

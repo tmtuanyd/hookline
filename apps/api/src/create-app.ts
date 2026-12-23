@@ -66,6 +66,8 @@ export async function createApp(config: ApiConfig): Promise<NestFastifyApplicati
       root,
       index: false,
       wildcard: false,
+      // The build puts a .br file next to each script and style sheet.
+      preCompressed: true,
       setHeaders: (reply, path) => {
         // Vite puts a content hash in these names, so they never change.
         const isHashed = path.startsWith(join(root, 'assets'));

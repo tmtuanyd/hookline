@@ -22,7 +22,10 @@
     "test": "vitest run --project unit",
     "test:integration": "tsc --build && vitest run --project integration",
     "test:e2e": "playwright test",
-    "check:bundle": "node scripts/check-bundle.ts"
+    "check:bundle": "node scripts/check-bundle.ts",
+    "measure:web": "node scripts/measure-web.ts",
+    "measure:queries": "node scripts/measure-queries.ts",
+    "loadtest": "node scripts/loadtest.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
