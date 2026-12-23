@@ -86,6 +86,6 @@ The images, the CI workflow and the [Terraform](infra) are written and staticall
 
 [Architecture](docs/architecture.md) · [Decisions](docs/adr) · [Technical tasks](docs/tasks.md) · [Quality, performance and security](docs/quality.md)
 
-Ideas came from [Standard Webhooks](https://www.standardwebhooks.com) (signatures and retry advice), [Svix](https://github.com/svix/svix-webhooks) (what a webhook service should show its users), [graphile-worker](https://github.com/graphile/worker) and [pg-boss](https://github.com/timgit/pg-boss) (Postgres queues), and Stripe's [smokescreen](https://github.com/stripe/smokescreen) (outbound protection). The code is my own.
+Ideas came from [Standard Webhooks](https://www.standardwebhooks.com) (signatures and retry advice), [Svix](https://github.com/svix/svix-webhooks) (what a webhook service should show its users), [graphile-worker](https://github.com/graphile/worker) and [pg-boss](https://github.com/timgit/pg-boss) (Postgres queues), and Stripe's [smokescreen](https://github.com/stripe/smokescreen) (outbound protection). No code was copied from them.
 
 MIT licence. Fonts are listed in [CREDITS.md](CREDITS.md).

@@ -16,7 +16,7 @@
     "dev": "tsc --build && node scripts/stack.ts --dev",
     "build": "tsc --build && npm run build -w @hookline/web",
     "start": "node scripts/stack.ts",
-    "lint": "eslint . && prettier --check . --log-level warn",
+    "lint": "tsc --build && eslint . && prettier --check . --log-level warn",
     "format": "prettier --write . --log-level warn",
     "typecheck": "tsc --build && tsc -p tsconfig.tools.json && tsc -p apps/web",
     "test": "vitest run --project unit",
