@@ -54,8 +54,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
-      - run: docker build --target api .
-      - run: docker build --target worker .
+      # Everything from nothing: Postgres, Redis, the migration, the API and two workers.
+      - run: echo "ENCRYPTION_KEY=$(openssl rand -base64 32)" > .env
+      - run: docker compose up --build --detach
+      - name: Open a workspace and wait for a worker to deliver an event
+        run: |
+          curl -sSf --retry 40 --retry-delay 1 --retry-all-errors http://127.0.0.1:4117/readyz
+          curl -sSf -o /dev/null http://127.0.0.1:4117/
+          curl -sSf -o /dev/null -X POST http://127.0.0.1:4117/api/demo
+          timeout 60 sh -c 'until docker compose logs worker | grep -q "\"outcome\":\"succeeded\""; do sleep 1; done'
+      - if: failure()
+        run: docker compose logs
 
   infrastructure:
     runs-on: ubuntu-latest
